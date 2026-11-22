@@ -9,7 +9,8 @@ project('apm', ['c', 'cpp', 'vala'],
 )
 
 libversion = meson.project_version().replace('.rc', '')
-soversion = '.'.join(libversion.split('.').slice(0, 2))
+version_parts = libversion.split('.')
+soversion = version_parts[0] == '0' ? '.'.join(version_parts.slice(0, 2)) : version_parts[0]
 
 pkgconfig = import('pkgconfig')
 i18n = import('i18n')
