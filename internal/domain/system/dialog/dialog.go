@@ -29,9 +29,10 @@ import (
 	"altlinux.space/alt-atomic/apm/internal/common/reply"
 	aptLib "altlinux.space/alt-atomic/apm/pkg/apt/lib"
 
-	"github.com/charmbracelet/bubbles/viewport"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/viewport"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 type Action int
@@ -47,14 +48,16 @@ const (
 var choices []string
 
 type model struct {
-	pkg        []_package.Package
-	pckChange  aptLib.PackageChanges
-	cursor     int
-	choice     string
-	vp         viewport.Model
-	canceled   bool
-	choiceType Action
-	appConfig  *app.Config
+	pkg            []_package.Package
+	pckChange      aptLib.PackageChanges
+	cursor         int
+	choice         string
+	vp             viewport.Model
+	width, height  int
+	darkBackground bool
+	canceled       bool
+	choiceType     Action
+	appConfig      *app.Config
 }
 
 // NewDialog запускает диалог отображения информации о пакете с выбором действия.
@@ -77,16 +80,17 @@ func NewDialog(appConfig *app.Config, packageInfo []_package.Package, packageCha
 	}
 
 	m := model{
-		pkg:        packageInfo,
-		pckChange:  packageChange,
-		vp:         viewport.New(80, 20),
-		choiceType: action,
-		appConfig:  appConfig,
+		pkg:            packageInfo,
+		pckChange:      packageChange,
+		vp:             viewport.New(),
+		darkBackground: true,
+		choiceType:     action,
+		appConfig:      appConfig,
 	}
+	m.vp.SetHorizontalStep(0)
+	m.resize(80, 24)
 	p := tea.NewProgram(m,
 		tea.WithOutput(os.Stdout),
-		tea.WithAltScreen(),
-		tea.WithMouseCellMotion(),
 		tea.WithoutSignalHandler())
 	finalModel, err := p.Run()
 	if err != nil {
@@ -106,41 +110,41 @@ func NewDialog(appConfig *app.Config, packageInfo []_package.Package, packageCha
 }
 
 func (m model) Init() tea.Cmd {
-	m.vp.SetContent(m.buildContent())
-	return nil
+	return tea.RequestBackgroundColor
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 
-	case tea.WindowSizeMsg:
-		// Обновляем размеры viewport, вычитая 5 строк для футера (меню)
-		m.vp.Width = msg.Width
-		m.vp.Height = msg.Height - 5
+	case tea.BackgroundColorMsg:
+		m.darkBackground = msg.IsDark()
 		m.vp.SetContent(m.buildContent())
 		return m, nil
 
-	case tea.KeyMsg:
-		switch msg.Type {
-		// Отмена диалога: Esc или Ctrl+C
-		case tea.KeyCtrlC, tea.KeyEsc:
+	case tea.WindowSizeMsg:
+		m.resize(msg.Width, msg.Height)
+		return m, nil
+
+	case tea.KeyPressMsg:
+		switch msg.String() {
+		case "esc", "q", "ctrl+c":
 			m.canceled = true
 			return m, tea.Quit
 
 		// Завершение выбора
-		case tea.KeyEnter:
+		case "enter":
 			m.choice = choices[m.cursor]
 			return m, tea.Quit
 
 		// Навигация по меню с помощью стрелок
-		case tea.KeyUp:
+		case "up", "k":
 			m.cursor--
 			if m.cursor < 0 {
 				m.cursor = len(choices) - 1
 			}
 			return m, nil
 
-		case tea.KeyDown:
+		case "down", "j":
 			m.cursor++
 			if m.cursor >= len(choices) {
 				m.cursor = 0
@@ -148,43 +152,23 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 
 		// Прокрутка viewport
-		case tea.KeyPgUp, tea.KeyCtrlUp:
+		case "pgup", "ctrl+up":
 			m.vp.ScrollUp(5)
 			return m, nil
 
-		case tea.KeyPgDown, tea.KeyCtrlDown:
+		case "pgdown", "ctrl+down":
 			m.vp.ScrollDown(5)
 			return m, nil
 
 		// Перемещение в самый верх
-		case tea.KeyHome, tea.KeyCtrlHome:
+		case "home", "ctrl+home":
 			m.vp.GotoTop()
 			return m, nil
 
 		// Перемещение в самый низ
-		case tea.KeyEnd, tea.KeyCtrlEnd:
+		case "end", "ctrl+end":
 			m.vp.GotoBottom()
 			return m, nil
-
-		// Обработка рун для "j" и "k"
-		case tea.KeyRunes:
-			switch msg.String() {
-			case "j":
-				m.cursor++
-				if m.cursor >= len(choices) {
-					m.cursor = 0
-				}
-				return m, nil
-			case "k":
-				m.cursor--
-				if m.cursor < 0 {
-					m.cursor = len(choices) - 1
-				}
-				return m, nil
-			case "q":
-				m.canceled = true
-				return m, tea.Quit
-			}
 
 		default:
 			var cmd tea.Cmd
@@ -216,46 +200,67 @@ func (m model) getHintStyle() lipgloss.Style {
 	return lipgloss.NewStyle().Foreground(lipgloss.Color(m.appConfig.ConfigManager.GetConfig().Colors.DialogHint)).Faint(true)
 }
 
-func (m model) View() string {
-	// Определяем стили для вывода
-	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color(m.appConfig.ConfigManager.GetConfig().Colors.Accent))
-	valueStyle := lipgloss.NewStyle()
+func (m *model) resize(width, height int) {
+	m.width, m.height = width, height
+	// Последний столбец занят индикатором прокрутки.
+	m.vp.SetWidth(max(1, width-1))
+	m.vp.SetHeight(max(0, height-lipgloss.Height(m.footer())))
+	m.vp.SetContent(m.buildContent())
+}
 
-	contentView := m.vp.View()
-
-	allLines := strings.Split(m.buildContent(), "\n")
-	totalLines := len(allLines)
-	if totalLines > m.vp.Height {
-		contentView = m.addScrollIndicator(contentView, m.vp.YOffset, totalLines, m.vp.Height)
+func (m model) View() tea.View {
+	content := m.footer()
+	if m.vp.Height() > 0 {
+		body := m.vp.View()
+		total := m.vp.TotalLineCount()
+		if m.width > 1 && total > m.vp.Height() {
+			body = m.addScrollIndicator(body, m.vp.YOffset(), total, m.vp.Height())
+		}
+		content = body + "\n" + content
 	}
+	view := tea.NewView(content)
+	view.AltScreen = true
+	view.MouseMode = tea.MouseModeCellMotion
+	return view
+}
 
-	// Формируем строку с подсказками по клавишам
-	keyboardShortcuts := m.getHintStyle().Render(app.T_("Navigation: ↑/↓ or j/k - select, Ctrl+↑/↓ or PgUp/PgDn - scroll, Ctrl+Home/End - top/bottom, Enter - choose, Esc/q - cancel"))
-
-	// Формируем футер с выбором действия
-	var footer strings.Builder
-	footer.WriteString(titleStyle.Render(fmt.Sprintf("\n%s\n", app.T_("Select an action:"))))
+func (m model) footer() string {
+	if m.width <= 0 || m.height <= 0 {
+		return ""
+	}
+	var actions []string
 	for i, choice := range choices {
 		prefix := "  "
 		if i == m.cursor {
 			prefix = "» "
 		}
-		// Выбираем стиль в зависимости от типа диалога и выбранной кнопки
-		var btnStyle lipgloss.Style
+		label := ansi.Truncate(prefix+choice, m.width, "…")
 		if i == 0 {
 			if m.choiceType == ActionRemove {
-				btnStyle = m.getDangerStyle()
+				label = m.getDangerStyle().Render(label)
 			} else {
-				btnStyle = m.getActionStyle()
+				label = m.getActionStyle().Render(label)
 			}
-		} else {
-			btnStyle = valueStyle
 		}
-		footer.WriteString("\n" + btnStyle.Render(prefix+choice))
+		if m.height < len(choices) && i == m.cursor {
+			return label
+		}
+		actions = append(actions, label)
 	}
 
-	// Выводим сначала контент, затем подсказки и, наконец, меню выбора
-	return contentView + "\n" + keyboardShortcuts + "\n" + footer.String()
+	buttons := strings.Join(actions, "\n")
+	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color(m.appConfig.ConfigManager.GetConfig().Colors.Accent))
+	title := titleStyle.Render(ansi.Wrap(app.T_("Select an action:"), m.width, ""))
+	menu := title + "\n" + buttons
+	if lipgloss.Height(menu) > m.height {
+		return buttons
+	}
+	hint := app.T_("Navigation: ↑/↓ or j/k - select, Ctrl+↑/↓ or PgUp/PgDn - scroll, Ctrl+Home/End - top/bottom, Enter - choose, Esc/q - cancel")
+	footer := m.getHintStyle().Render(ansi.Wrap(hint, m.width, "")) + "\n\n" + menu
+	if lipgloss.Height(footer) > m.height {
+		return menu
+	}
+	return footer
 }
 
 // addScrollIndicator добавляет вертикальный индикатор прокрутки справа от контента.
@@ -305,14 +310,14 @@ func (m model) buildEssentialWarning() string {
 	content.WriteString(headerStyle.Render(app.T_("WARNING: Packages critical for system operation will be removed")))
 	content.WriteString("\n\n")
 
-	boxInnerWidth := m.vp.Width - 2 - 2 - 2 - keyWidth - 3
+	boxInnerWidth := m.vp.Width() - 2 - 2 - 2 - keyWidth - 3
 	essentialStr := m.formatDependencies(items, boxInnerWidth)
 	content.WriteString(formatLine(app.T_("Essential packages"), essentialStr, keyWidth, keyStyle, valueStyle))
 
 	boxStyle := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(deleteColor).
-		Width(m.vp.Width-2).
+		Width(m.vp.Width()-2).
 		Padding(0, 1)
 
 	return boxStyle.Render(content.String())
@@ -322,10 +327,9 @@ func (m model) buildEssentialWarning() string {
 // Здесь выводится информация о пакетах и изменения, без интерактивного меню.
 func (m model) buildContent() string {
 	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color(m.appConfig.ConfigManager.GetConfig().Colors.Accent))
-	keyStyle := lipgloss.NewStyle().Foreground(lipgloss.AdaptiveColor{
-		Light: m.appConfig.ConfigManager.GetConfig().Colors.DialogLabelLight,
-		Dark:  m.appConfig.ConfigManager.GetConfig().Colors.DialogLabelDark,
-	}).PaddingLeft(1)
+	colors := m.appConfig.ConfigManager.GetConfig().Colors
+	labelColor := lipgloss.LightDark(m.darkBackground)(lipgloss.Color(colors.DialogLabelLight), lipgloss.Color(colors.DialogLabelDark))
+	keyStyle := lipgloss.NewStyle().Foreground(labelColor).PaddingLeft(1)
 	valueStyle := lipgloss.NewStyle()
 
 	var sb strings.Builder
@@ -336,7 +340,7 @@ func (m model) buildContent() string {
 		sb.WriteString("\n")
 	}
 
-	depAvailWidth := m.vp.Width - keyWidth - 4
+	depAvailWidth := m.vp.Width() - keyWidth - 4
 
 	// Сначала затронутые изменения
 	sb.WriteString(titleStyle.Render(fmt.Sprintf("\n%s\n", app.T_("Affected changes:"))))

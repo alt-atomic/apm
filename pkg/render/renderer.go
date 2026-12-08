@@ -25,7 +25,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
 )
 
 // decodeJSON decodes with UseNumber so integers keep their exact text
@@ -95,9 +95,9 @@ func (r *Renderer) RenderText(dataMap map[string]interface{}, formatType FormatT
 	dataMap = NormalizeDataMap(dataMap)
 	switch formatType {
 	case FormatTypePlain:
-		return r.renderPlain(dataMap, isError)
+		return lipgloss.Sprint(r.renderPlain(dataMap, isError))
 	default:
-		return r.renderTree(dataMap, isError)
+		return lipgloss.Sprint(r.renderTree(dataMap, isError))
 	}
 }
 

@@ -23,7 +23,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 	"golang.org/x/sys/unix"
 )
@@ -268,7 +268,7 @@ func renderProgressBar(t task, filledStyle, emptyStyle lipgloss.Style) string {
 
 	filled := int(pct / 100 * float64(width))
 	bar := filledStyle.Render(strings.Repeat("█", filled)) + emptyStyle.Render(strings.Repeat("░", width-filled))
-	return fmt.Sprintf("[%s] %.0f%% %s", bar, pct, t.view)
+	return fmt.Sprintf("[%s] %.0f%% %s", lipgloss.Sprint(bar), pct, t.view)
 }
 
 // termWidth returns terminal width in columns.

@@ -25,9 +25,9 @@ import (
 	"altlinux.space/alt-atomic/apm/internal/common/app"
 	"altlinux.space/alt-atomic/apm/internal/common/reply"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
-	"github.com/charmbracelet/lipgloss/list"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	"charm.land/lipgloss/v2/list"
 )
 
 type PackageSelectionResult struct {
@@ -87,7 +87,6 @@ func NewPackageSelectionDialog(appConfig *app.Config, installPkgs, removePkgs []
 
 	p := tea.NewProgram(m,
 		tea.WithOutput(os.Stdout),
-		tea.WithAltScreen(),
 		tea.WithoutSignalHandler())
 
 	finalModel, err := p.Run()
@@ -135,13 +134,13 @@ func (m selectionModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.height = msg.Height
 		return m, nil
 
-	case tea.KeyMsg:
-		switch msg.Type {
-		case tea.KeyCtrlC, tea.KeyEsc:
+	case tea.KeyPressMsg:
+		switch key := msg.String(); key {
+		case "esc", "q", "ctrl+c":
 			m.canceled = true
 			return m, tea.Quit
 
-		case tea.KeyEnter:
+		case "enter":
 			if m.isInActionArea() {
 				m.choice = m.choices[m.getActionCursor()]
 			} else {
@@ -149,7 +148,7 @@ func (m selectionModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, tea.Quit
 
-		case tea.KeySpace:
+		case "space":
 			// Переключаем выбор пакета
 			if !m.isInActionArea() {
 				if m.currentPanel == 0 && m.cursor < len(m.installPackages) {
@@ -160,7 +159,7 @@ func (m selectionModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 
-		case tea.KeyUp:
+		case "up", "k":
 			if m.isInActionArea() {
 				actionCursor := m.getActionCursor()
 				if actionCursor > 0 {
@@ -182,7 +181,7 @@ func (m selectionModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 
-		case tea.KeyDown:
+		case "down", "j":
 			if m.isInActionArea() {
 				actionCursor := m.getActionCursor()
 				if actionCursor < len(m.choices)-1 {
@@ -202,21 +201,21 @@ func (m selectionModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 
-		case tea.KeyLeft:
+		case "left":
 			if m.currentPanel == 1 && len(m.installPackages) > 0 {
 				m.currentPanel = 0
 				m.cursor = 0
 			}
 			return m, nil
 
-		case tea.KeyRight:
+		case "right":
 			if m.currentPanel == 0 && len(m.removePackages) > 0 {
 				m.currentPanel = 1
 				m.cursor = 0
 			}
 			return m, nil
 
-		case tea.KeyTab:
+		case "tab":
 			// Циклическое переключение: Install → Remove → Кнопки → Install
 			if m.isInActionArea() {
 				if len(m.installPackages) > 0 {
@@ -238,74 +237,12 @@ func (m selectionModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 
-		case tea.KeyRunes:
-			switch msg.String() {
-			case "q":
-				m.canceled = true
-				return m, tea.Quit
-			case "j":
-				if m.isInActionArea() {
-					actionCursor := m.getActionCursor()
-					if actionCursor < len(m.choices)-1 {
-						m.cursor++
-					} else {
-						m.cursor = 0
-					}
-				} else {
-					currentList := m.getCurrentPackageList()
-					if len(currentList) > 0 {
-						if m.cursor < len(currentList)-1 {
-							m.cursor++
-						} else {
-							m.cursor = m.getTotalPackages()
-						}
-					}
-				}
-				return m, nil
-			case "k":
-				// Навигация вверх (vim-style)
-				if m.isInActionArea() {
-					actionCursor := m.getActionCursor()
-					if actionCursor > 0 {
-						m.cursor--
-					} else {
-						if m.currentPanel == 0 && len(m.installPackages) > 0 {
-							m.cursor = len(m.installPackages) - 1
-						} else if m.currentPanel == 1 && len(m.removePackages) > 0 {
-							m.cursor = len(m.removePackages) - 1
-						}
-					}
-				} else {
-					if m.cursor > 0 {
-						m.cursor--
-					} else {
-						m.cursor = m.getTotalPackages()
-					}
-				}
-				return m, nil
-			case "a":
-				if m.currentPanel == 0 {
-					for i := range m.installPackages {
-						m.installPackages[i].selected = true
-					}
-				} else {
-					for i := range m.removePackages {
-						m.removePackages[i].selected = true
-					}
-				}
-				return m, nil
-			case "n":
-				if m.currentPanel == 0 {
-					for i := range m.installPackages {
-						m.installPackages[i].selected = false
-					}
-				} else {
-					for i := range m.removePackages {
-						m.removePackages[i].selected = false
-					}
-				}
-				return m, nil
+		case "a", "n":
+			packages := m.getCurrentPackageList()
+			for i := range packages {
+				packages[i].selected = key == "a"
 			}
+			return m, nil
 
 		default:
 			// Игнорируем неизвестные клавиши
@@ -315,7 +252,7 @@ func (m selectionModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-func (m selectionModel) View() string {
+func (m selectionModel) View() tea.View {
 	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color(m.appConfig.ConfigManager.GetConfig().Colors.Accent))
 	installStyle := lipgloss.NewStyle().Foreground(lipgloss.Color(m.appConfig.ConfigManager.GetConfig().Colors.DialogAction))
 	removeStyle := lipgloss.NewStyle().Foreground(lipgloss.Color(m.appConfig.ConfigManager.GetConfig().Colors.DialogDanger))
@@ -349,7 +286,9 @@ func (m selectionModel) View() string {
 	// Кнопки действий
 	s.WriteString(m.buildActionButtons())
 
-	return s.String()
+	view := tea.NewView(s.String())
+	view.AltScreen = true
+	return view
 }
 
 func (m selectionModel) buildPackagePanel(title string, packages []packageItem, panelIndex, width, height int, titleStyle lipgloss.Style) string {
