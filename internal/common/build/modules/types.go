@@ -17,9 +17,10 @@
 package modules
 
 const (
-	TypeBranding = "branding"
-	TypeGit      = "git"
-	TypeKernel   = "kernel"
-	TypePackages = "packages"
-	TypeRepos    = "repos"
+	TypeAltComponents = "alt-components"
+	TypeBranding      = "branding"
+	TypeGit           = "git"
+	TypeKernel        = "kernel"
+	TypePackages      = "packages"
+	TypeRepos         = "repos"
 )

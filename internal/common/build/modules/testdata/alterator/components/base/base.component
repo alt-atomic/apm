@@ -1,0 +1,10 @@
+type = "Component"
+[packages]
+kernel-image = {}
+kernel-modules-drm = {}
+kernel-headers-common = {}
+driver = { kernel_module = true }
+kernel-doc = {}
+common = {}
+ignored = { image_ignore = true }
+no-arch = { arch = [] }

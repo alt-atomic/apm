@@ -1,0 +1,5 @@
+modules:
+  - type: alt-components
+    body:
+      catalog-dir: testdata/alterator
+      components: [base]

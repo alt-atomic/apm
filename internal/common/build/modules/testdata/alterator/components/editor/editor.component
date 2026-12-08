@@ -1,0 +1,8 @@
+type = "Component"
+[packages]
+common = {}
+gnome = { desktop = ["GNOME"] }
+plasma = { desktop = ["KDE"] }
+empty-desktop = { desktop = [] }
+russian = { language = "ru" }
+english = { language = "en" }

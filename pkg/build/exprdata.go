@@ -36,7 +36,7 @@ func newExprData(version Version) ExprData {
 	return ExprData{
 		Env:     osutils.GetEnvMap(),
 		Version: version,
-		Arch:    detectArch(),
+		Arch:    RPMArch(),
 		GoArch:  runtime.GOARCH,
 	}
 }

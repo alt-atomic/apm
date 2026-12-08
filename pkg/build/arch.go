@@ -19,14 +19,15 @@ package build
 import "runtime"
 
 var archMap = map[string]string{
-	"amd64": "x86_64",
-	"386":   "i586",
-	"arm":   "armh",
-	"arm64": "aarch64",
+	"amd64":   "x86_64",
+	"386":     "i586",
+	"arm":     "armh",
+	"arm64":   "aarch64",
+	"loong64": "loongarch64",
 }
 
-// detectArch returns regular arch. E.g: x86_64, aarch64 ...
-func detectArch() string {
+// RPMArch returns the RPM architecture name for runtime.GOARCH.
+func RPMArch() string {
 	if v, ok := archMap[runtime.GOARCH]; ok {
 		return v
 	}

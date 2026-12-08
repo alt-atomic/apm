@@ -1,0 +1,11 @@
+type = "Edition"
+desktop_environment = "GNOME"
+languages.default = "ru"
+[sections.main]
+components = ["editor", "editor"]
+[sections.extra]
+components = ["base", "editor"]
+[sections.optional]
+components = []
+[internals.installer]
+components = ["installer-only"]
