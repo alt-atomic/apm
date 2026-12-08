@@ -42,21 +42,15 @@ print_error() {
     print_status "$RED" "❌ $1"
 }
 
-# Function to check if container image exists
+# Let Podman's layer cache track changes to the project's test image.
 check_container_image() {
-    if ! podman image exists "${CONTAINER_IMAGE}"; then
-        print_warning "Container image ${CONTAINER_IMAGE} not found"
-        print_info "Building container image from Dockerfile.test..."
-        
-        if ! podman build -f "${PROJECT_ROOT}/Dockerfile.test" -t "${CONTAINER_IMAGE}" "${PROJECT_ROOT}"; then
-            print_error "Failed to build container image"
-            return 1
-        fi
-        
-        print_success "Container image built successfully"
-    else
-        print_info "Using existing container image: ${CONTAINER_IMAGE}"
+    if [[ "${CONTAINER_IMAGE}" != apm-test:latest ]] && podman image exists "${CONTAINER_IMAGE}"; then
+        print_info "Using custom container image: ${CONTAINER_IMAGE}"
+        return
     fi
+
+    print_info "Building ${CONTAINER_IMAGE} from Dockerfile.test (using cached layers)..."
+    podman build --layers -f "${PROJECT_ROOT}/Dockerfile.test" -t "${CONTAINER_IMAGE}" "${PROJECT_ROOT}"
 }
 
 print_info "APM Containerized Test Runner"
@@ -74,9 +68,6 @@ cleanup() {
     podman stop -t 0 "${CONTAINER_NAME}" >/dev/null 2>&1 || true
     podman rm -f "${CONTAINER_NAME}" >/dev/null 2>&1 || true
 }
-
-# Set trap for cleanup
-trap cleanup EXIT
 
 # Check/build container image
 check_container_image
@@ -101,6 +92,7 @@ if ! podman run -d \
     exit 1
 fi
 
+trap cleanup EXIT
 print_success "Container started: ${CONTAINER_NAME}"
 
 print_info "Building and installing APM in container..."
