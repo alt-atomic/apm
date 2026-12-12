@@ -19,7 +19,7 @@
 
 public sealed class Apm.ModelsImageInfo : ModelsDataObject {
 
-    public ModelsImageSpecInfo spec { get; set; }
+	public ModelsImageSpecInfo spec { get; set; }
 
-    public ModelsImageStatusInfo status { get; set; }
+	public ModelsImageStatusInfo status { get; set; }
 }

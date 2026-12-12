@@ -19,30 +19,30 @@
 
 public class Apm.ModelsKernelInfo : ModelsDataObject {
 
-    [Description (nick = "packageName")]
-    public string package_name { get; set; }
+	[Description (nick = "packageName")]
+	public string package_name { get; set; }
 
-    public string flavour { get; set; }
+	public string flavour { get; set; }
 
-    public string version { get; set; }
+	public string version { get; set; }
 
-    [Description (nick = "versionInstalled")]
-    public string version_installed { get; set; }
+	[Description (nick = "versionInstalled")]
+	public string version_installed { get; set; }
 
-    public string release { get; set; }
+	public string release { get; set; }
 
-    [Description (nick = "buildTime")]
-    public string build_time { get; set; }
+	[Description (nick = "buildTime")]
+	public string build_time { get; set; }
 
-    [Description (nick = "isInstalled")]
-    public bool is_installed { get; set; }
+	[Description (nick = "isInstalled")]
+	public bool is_installed { get; set; }
 
-    [Description (nick = "isRunning")]
-    public bool is_running { get; set; }
+	[Description (nick = "isRunning")]
+	public bool is_running { get; set; }
 
-    [Description (nick = "fullVersion")]
-    public string full_version { get; set; }
+	[Description (nick = "fullVersion")]
+	public string full_version { get; set; }
 
-    [Description (nick = "ageInDays")]
-    public int64 age_in_days { get; set; }
+	[Description (nick = "ageInDays")]
+	public int64 age_in_days { get; set; }
 }

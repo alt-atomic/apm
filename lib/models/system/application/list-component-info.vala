@@ -19,16 +19,16 @@
 
 public sealed class Apm.ModelsApplicationListComponentInfo : ModelsDataObject {
 
-    public int id { get; set; }
+	public int id { get; set; }
 
-    public string pkgname { get; set; }
+	public string pkgname { get; set; }
 
-    public GenericArray<ModelsApplicationInfo> components { get; set; default = new GenericArray<ModelsApplicationInfo> (); }
+	public GenericArray<ModelsApplicationInfo> components { get; set; default = new GenericArray<ModelsApplicationInfo> (); }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "components") {
-            return Deser.create_codec_for_array<ModelsApplicationInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "components") {
+			return Deser.create_codec_for_array<ModelsApplicationInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

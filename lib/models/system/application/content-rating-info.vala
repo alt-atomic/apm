@@ -19,15 +19,15 @@
 
 public sealed class Apm.ModelsApplicationContentRatingInfo : ModelsDataObject {
 
-    [Description (nick = "type")]
-    public string type_ { get; set; }
+	[Description (nick = "type")]
+	public string type_ { get; set; }
 
-    public HashTable<string, string> attributes { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
+	public HashTable<string, string> attributes { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "attributes") {
-            return Deser.create_codec_for_map<string> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "attributes") {
+			return Deser.create_codec_for_map<string> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

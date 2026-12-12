@@ -19,8 +19,8 @@
 
 public sealed class Apm.ModelsApplicationReleaseUrlInfo : ModelsDataObject {
 
-    [Description (nick = "type")]
-    public string type_ { get; set; }
+	[Description (nick = "type")]
+	public string type_ { get; set; }
 
-    public string url { get; set; }
+	public string url { get; set; }
 }

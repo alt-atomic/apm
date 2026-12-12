@@ -19,18 +19,18 @@
 
 public sealed class Apm.ModelsListKernelModulesResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    public ModelsKernelWithModulesInfo kernel { get; set; }
+	public ModelsKernelWithModulesInfo kernel { get; set; }
 
-    public GenericArray<ModelsKernelModuleInfo> modules {
-        get; set; default = new GenericArray<ModelsKernelModuleInfo> ();
-    }
+	public GenericArray<ModelsKernelModuleInfo> modules {
+		get; set; default = new GenericArray<ModelsKernelModuleInfo> ();
+	}
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "modules") {
-            return Deser.create_codec_for_array<ModelsKernelModuleInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "modules") {
+			return Deser.create_codec_for_array<ModelsKernelModuleInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

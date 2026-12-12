@@ -26,164 +26,164 @@
  */
 public sealed class Apm.Packages : Module {
 
-    internal Packages (Transport transport) {
-        base (transport, "Packages");
-    }
+	internal Packages (Transport transport) {
+		base (transport, "Packages");
+	}
 
-    public async ModelsInstallRemoveResponse install (
-        string[] packages,
-        ModelsInstallOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsInstallRemoveResponse> (
-            "Install",
-            new Variant ("(^ass)", packages, options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsInstallRemoveResponse install (
+		string[] packages,
+		ModelsInstallOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsInstallRemoveResponse> (
+			"Install",
+			new Variant ("(^ass)", packages, options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsInstallRemoveResponse remove (
-        string[] packages,
-        ModelsRemoveOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsInstallRemoveResponse> (
-            "Remove",
-            new Variant ("(^ass)", packages, options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsInstallRemoveResponse remove (
+		string[] packages,
+		ModelsRemoveOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsInstallRemoveResponse> (
+			"Remove",
+			new Variant ("(^ass)", packages, options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsInstallRemoveResponse reinstall (
-        string[] packages,
-        ModelsAptOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsInstallRemoveResponse> (
-            "Reinstall",
-            new Variant ("(^ass)", packages, options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsInstallRemoveResponse reinstall (
+		string[] packages,
+		ModelsAptOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsInstallRemoveResponse> (
+			"Reinstall",
+			new Variant ("(^ass)", packages, options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsUpgradeResponse upgrade (
-        ModelsUpgradeOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsUpgradeResponse> ("Upgrade", new Variant ("(s)", options_json), null, progress);
-    }
+	public async ModelsUpgradeResponse upgrade (
+		ModelsUpgradeOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsUpgradeResponse> ("Upgrade", new Variant ("(s)", options_json), null, progress);
+	}
 
-    public async ModelsUpdateResponse update (
-        ModelsUpdateOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsUpdateResponse> ("Update", new Variant ("(s)", options_json), null, progress);
-    }
+	public async ModelsUpdateResponse update (
+		ModelsUpdateOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsUpdateResponse> ("Update", new Variant ("(s)", options_json), null, progress);
+	}
 
-    public async ModelsCheckResponse check_install (
-        string[] packages,
-        ModelsAptOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsCheckResponse> (
-            "CheckInstall",
-            new Variant ("(^ass)", packages, options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsCheckResponse check_install (
+		string[] packages,
+		ModelsAptOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsCheckResponse> (
+			"CheckInstall",
+			new Variant ("(^ass)", packages, options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsCheckResponse check_remove (
-        string[] packages,
-        ModelsRemoveOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsCheckResponse> (
-            "CheckRemove",
-            new Variant ("(^ass)", packages, options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsCheckResponse check_remove (
+		string[] packages,
+		ModelsRemoveOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsCheckResponse> (
+			"CheckRemove",
+			new Variant ("(^ass)", packages, options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsCheckResponse check_upgrade (
-        ModelsAptOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsCheckResponse> ("CheckUpgrade", new Variant ("(s)", options_json), null, progress);
-    }
+	public async ModelsCheckResponse check_upgrade (
+		ModelsAptOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsCheckResponse> ("CheckUpgrade", new Variant ("(s)", options_json), null, progress);
+	}
 
-    public async ModelsListResponse list (
-        ModelsListRequest? request = null
-    ) throws GLib.Error {
-        var request_json = yield Codec.encode (request);
-        return yield this.request<ModelsListResponse> ("List", new Variant ("(s)", request_json));
-    }
+	public async ModelsListResponse list (
+		ModelsListRequest? request = null
+	) throws GLib.Error {
+		var request_json = yield Codec.encode (request);
+		return yield this.request<ModelsListResponse> ("List", new Variant ("(s)", request_json));
+	}
 
-    public async ModelsPackageResponse info (string name) throws GLib.Error {
-        return yield request<ModelsPackageResponse> ("Info", new Variant ("(s)", name));
-    }
+	public async ModelsPackageResponse info (string name) throws GLib.Error {
+		return yield request<ModelsPackageResponse> ("Info", new Variant ("(s)", name));
+	}
 
-    public async ModelsMultiInfoResponse multi_info (string[] names) throws GLib.Error {
-        return yield request<ModelsMultiInfoResponse> ("MultiInfo", new Variant ("(^as)", names));
-    }
+	public async ModelsMultiInfoResponse multi_info (string[] names) throws GLib.Error {
+		return yield request<ModelsMultiInfoResponse> ("MultiInfo", new Variant ("(^as)", names));
+	}
 
-    public async ModelsSearchResponse search (string text, bool installed) throws GLib.Error {
-        return yield request<ModelsSearchResponse> ("Search", new Variant ("(sb)", text, installed));
-    }
+	public async ModelsSearchResponse search (string text, bool installed) throws GLib.Error {
+		return yield request<ModelsSearchResponse> ("Search", new Variant ("(sb)", text, installed));
+	}
 
-    public async string[] sections () throws GLib.Error {
-        var reply = yield transport.call (
-            Transport.PREFIX + iface,
-            "Sections",
-            null,
-            "(as)"
-        );
-        return reply.get_child_value (0).dup_strv ();
-    }
+	public async string[] sections () throws GLib.Error {
+		var reply = yield transport.call (
+			Transport.PREFIX + iface,
+			"Sections",
+			null,
+			"(as)"
+		);
+		return reply.get_child_value (0).dup_strv ();
+	}
 
-    public async GenericArray<ModelsFilterFieldsInfo> filter_fields () throws GLib.Error {
-        return yield request_array<ModelsFilterFieldsInfo> ("FilterFields", null);
-    }
+	public async GenericArray<ModelsFilterFieldsInfo> filter_fields () throws GLib.Error {
+		return yield request_array<ModelsFilterFieldsInfo> ("FilterFields", null);
+	}
 
-    public async string get_version () throws GLib.Error {
-        var reply = yield transport.call (
-            "org.freedesktop.DBus.Properties",
-            "Get",
-            new Variant ("(ss)", Transport.PREFIX + iface, "Version"),
-            "(v)"
-        );
-        return reply.get_child_value (0).get_variant ().dup_string ();
-    }
+	public async string get_version () throws GLib.Error {
+		var reply = yield transport.call (
+			"org.freedesktop.DBus.Properties",
+			"Get",
+			new Variant ("(ss)", Transport.PREFIX + iface, "Version"),
+			"(v)"
+		);
+		return reply.get_child_value (0).get_variant ().dup_string ();
+	}
 
-    public async bool get_is_atomic () throws GLib.Error {
-        var reply = yield transport.call (
-            "org.freedesktop.DBus.Properties",
-            "Get",
-            new Variant ("(ss)", Transport.PREFIX + iface, "IsAtomic"),
-            "(v)"
-        );
-        return reply.get_child_value (0).get_variant ().get_boolean ();
-    }
+	public async bool get_is_atomic () throws GLib.Error {
+		var reply = yield transport.call (
+			"org.freedesktop.DBus.Properties",
+			"Get",
+			new Variant ("(ss)", Transport.PREFIX + iface, "IsAtomic"),
+			"(v)"
+		);
+		return reply.get_child_value (0).get_variant ().get_boolean ();
+	}
 
-    public async bool get_kernel_supported () throws GLib.Error {
-        var reply = yield transport.call (
-            "org.freedesktop.DBus.Properties",
-            "Get",
-            new Variant ("(ss)", Transport.PREFIX + iface, "KernelSupported"),
-            "(v)"
-        );
-        return reply.get_child_value (0).get_variant ().get_boolean ();
-    }
+	public async bool get_kernel_supported () throws GLib.Error {
+		var reply = yield transport.call (
+			"org.freedesktop.DBus.Properties",
+			"Get",
+			new Variant ("(ss)", Transport.PREFIX + iface, "KernelSupported"),
+			"(v)"
+		);
+		return reply.get_child_value (0).get_variant ().get_boolean ();
+	}
 }

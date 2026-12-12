@@ -20,43 +20,43 @@
 
 namespace Apm.Codec {
 
-    internal async T decode<T> (string json) throws GLib.Error {
-        var reader = new Deser.JsonWorker (json, new Deser.Settings ());
-        return yield reader.deserialize_async (new Deser.ObjectCodec<T> ());
-    }
+	internal async T decode<T> (string json) throws GLib.Error {
+		var reader = new Deser.JsonWorker (json, new Deser.Settings ());
+		return yield reader.deserialize_async (new Deser.ObjectCodec<T> ());
+	}
 
-    internal async GenericArray<T> decode_array<T> (string json) throws GLib.Error {
-        var reader = new Deser.JsonWorker (json, new Deser.Settings ());
-        return yield reader.deserialize_async (Deser.create_codec_for_array<T> ());
-    }
+	internal async GenericArray<T> decode_array<T> (string json) throws GLib.Error {
+		var reader = new Deser.JsonWorker (json, new Deser.Settings ());
+		return yield reader.deserialize_async (Deser.create_codec_for_array<T> ());
+	}
 
-    internal async string encode (Object? value) throws GLib.Error {
-        if (value == null) {
-            return "{}";
-        }
-        var context = MainContext.ref_thread_default ();
-        GLib.Error? failure = null;
-        var worker = new Thread<string?> ("apm-json", () => {
-            string? result = null;
-            try {
-                result = Deser.JsonWorker.serialize (
-                    value,
-                    new Deser.ObjectCodec<Object>.from_gtype (value.get_type ()),
-                    new Deser.Settings ()
-                );
-            } catch (GLib.Error e) {
-                failure = e;
-            }
-            var source = new IdleSource ();
-            source.set_callback (encode.callback);
-            source.attach (context);
-            return result;
-        });
-        yield;
-        var result = worker.join ();
-        if (failure != null) {
-            throw failure;
-        }
-        return result;
-    }
+	internal async string encode (Object? value) throws GLib.Error {
+		if (value == null) {
+			return "{}";
+		}
+		var context = MainContext.ref_thread_default ();
+		GLib.Error? failure = null;
+		var worker = new Thread<string?> ("apm-json", () => {
+			string? result = null;
+			try {
+				result = Deser.JsonWorker.serialize (
+					value,
+					new Deser.ObjectCodec<Object>.from_gtype (value.get_type ()),
+					new Deser.Settings ()
+				);
+			} catch (GLib.Error e) {
+				failure = e;
+			}
+			var source = new IdleSource ();
+			source.set_callback (encode.callback);
+			source.attach (context);
+			return result;
+		});
+		yield;
+		var result = worker.join ();
+		if (failure != null) {
+			throw failure;
+		}
+		return result;
+	}
 }

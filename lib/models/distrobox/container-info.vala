@@ -19,9 +19,9 @@
 
 public sealed class Apm.ModelsContainerInfo : ModelsDataObject {
 
-    public string os { get; set; }
+	public string os { get; set; }
 
-    public string name { get; set; }
+	public string name { get; set; }
 
-    public bool active { get; set; }
+	public bool active { get; set; }
 }

@@ -19,17 +19,17 @@
 
 public sealed class Apm.ModelsRepoInfo : ModelsDataObject {
 
-    public string url { get; set; }
+	public string url { get; set; }
 
-    public string arch { get; set; }
+	public string arch { get; set; }
 
-    public string[] components { get; set; }
+	public string[] components { get; set; }
 
-    public bool active { get; set; }
+	public bool active { get; set; }
 
-    public string file { get; set; }
+	public string file { get; set; }
 
-    public string entry { get; set; }
+	public string entry { get; set; }
 
-    public string branch { get; set; }
+	public string branch { get; set; }
 }

@@ -25,112 +25,112 @@
  */
 public sealed class Apm.Distrobox : Module {
 
-    internal Distrobox (Transport transport) {
-        base (transport, "Distrobox");
-    }
+	internal Distrobox (Transport transport) {
+		base (transport, "Distrobox");
+	}
 
-    public async ModelsDistroboxContainerListResponse container_list () throws GLib.Error {
-        return yield request<ModelsDistroboxContainerListResponse> ("ContainerList", null);
-    }
+	public async ModelsDistroboxContainerListResponse container_list () throws GLib.Error {
+		return yield request<ModelsDistroboxContainerListResponse> ("ContainerList", null);
+	}
 
-    public async ModelsDistroboxContainerResponse container_add (
-        string image,
-        string name,
-        ModelsContainerOptions? options = null,
-        Cancellable? cancellable = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsDistroboxContainerResponse> (
-            "ContainerAdd",
-            new Variant ("(sss)", image, name, options_json),
-            cancellable,
-            progress
-        );
-    }
+	public async ModelsDistroboxContainerResponse container_add (
+		string image,
+		string name,
+		ModelsContainerOptions? options = null,
+		Cancellable? cancellable = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsDistroboxContainerResponse> (
+			"ContainerAdd",
+			new Variant ("(sss)", image, name, options_json),
+			cancellable,
+			progress
+		);
+	}
 
-    public async ModelsDistroboxContainerResponse container_remove (
-        string name,
-        Cancellable? cancellable = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        return yield run<ModelsDistroboxContainerResponse> (
-            "ContainerRemove",
-            new Variant ("(s)", name),
-            cancellable,
-            progress
-        );
-    }
+	public async ModelsDistroboxContainerResponse container_remove (
+		string name,
+		Cancellable? cancellable = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		return yield run<ModelsDistroboxContainerResponse> (
+			"ContainerRemove",
+			new Variant ("(s)", name),
+			cancellable,
+			progress
+		);
+	}
 
-    public async ModelsDistroboxUpdateResponse update (
-        string container,
-        Cancellable? cancellable = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        return yield run<ModelsDistroboxUpdateResponse> (
-            "Update",
-            new Variant ("(s)", container),
-            cancellable,
-            progress
-        );
-    }
+	public async ModelsDistroboxUpdateResponse update (
+		string container,
+		Cancellable? cancellable = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		return yield run<ModelsDistroboxUpdateResponse> (
+			"Update",
+			new Variant ("(s)", container),
+			cancellable,
+			progress
+		);
+	}
 
-    public async ModelsDistroboxPackageResponse install (
-        string container,
-        string name,
-        ModelsDistroboxInstallOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsDistroboxPackageResponse> (
-            "Install",
-            new Variant ("(sss)", container, name, options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsDistroboxPackageResponse install (
+		string container,
+		string name,
+		ModelsDistroboxInstallOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsDistroboxPackageResponse> (
+			"Install",
+			new Variant ("(sss)", container, name, options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsDistroboxPackageResponse remove (
-        string container,
-        string name,
-        ModelsDistroboxRemoveOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsDistroboxPackageResponse> (
-            "Remove",
-            new Variant ("(sss)", container, name, options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsDistroboxPackageResponse remove (
+		string container,
+		string name,
+		ModelsDistroboxRemoveOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsDistroboxPackageResponse> (
+			"Remove",
+			new Variant ("(sss)", container, name, options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsDistroboxPackageResponse info (
-        string container,
-        string name
-    ) throws GLib.Error {
-        return yield request<ModelsDistroboxPackageResponse> ("Info", new Variant ("(ss)", container, name));
-    }
+	public async ModelsDistroboxPackageResponse info (
+		string container,
+		string name
+	) throws GLib.Error {
+		return yield request<ModelsDistroboxPackageResponse> ("Info", new Variant ("(ss)", container, name));
+	}
 
-    public async ModelsDistroboxSearchResponse search (
-        string container,
-        string text
-    ) throws GLib.Error {
-        return yield request<ModelsDistroboxSearchResponse> ("Search", new Variant ("(ss)", container, text));
-    }
+	public async ModelsDistroboxSearchResponse search (
+		string container,
+		string text
+	) throws GLib.Error {
+		return yield request<ModelsDistroboxSearchResponse> ("Search", new Variant ("(ss)", container, text));
+	}
 
-    public async ModelsDistroboxListResponse list (
-        string container,
-        ModelsListRequest? request = null
-    ) throws GLib.Error {
-        var request_json = yield Codec.encode (request);
-        return yield this.request<ModelsDistroboxListResponse> (
-            "List",
-            new Variant ("(ss)", container, request_json)
-        );
-    }
+	public async ModelsDistroboxListResponse list (
+		string container,
+		ModelsListRequest? request = null
+	) throws GLib.Error {
+		var request_json = yield Codec.encode (request);
+		return yield this.request<ModelsDistroboxListResponse> (
+			"List",
+			new Variant ("(ss)", container, request_json)
+		);
+	}
 
-    public async GenericArray<ModelsFilterFieldsInfo> filter_fields () throws GLib.Error {
-        return yield request_array<ModelsFilterFieldsInfo> ("FilterFields", null);
-    }
+	public async GenericArray<ModelsFilterFieldsInfo> filter_fields () throws GLib.Error {
+		return yield request_array<ModelsFilterFieldsInfo> ("FilterFields", null);
+	}
 }

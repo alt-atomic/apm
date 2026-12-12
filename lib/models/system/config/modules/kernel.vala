@@ -19,30 +19,30 @@
 
 public sealed class Apm.ModelsConfigModuleKernel : ModelsConfigModule {
 
-    public sealed class KernelInfo : ModelsDataObject {
+	public sealed class KernelInfo : ModelsDataObject {
 
-        public string flavour { get; set; }
+		public string flavour { get; set; }
 
-        public string[] modules { get; set; }
+		public string[] modules { get; set; }
 
-        public bool no_inherit_modules { get; set; }
+		public bool no_inherit_modules { get; set; }
 
-        public bool include_headers { get; set; }
-    }
+		public bool include_headers { get; set; }
+	}
 
-    public sealed class Initrd : ModelsDataObject {
+	public sealed class Initrd : ModelsDataObject {
 
-        public string method { get; set; }
+		public string method { get; set; }
 
-        public string plymouth_theme { get; set; }
-    }
+		public string plymouth_theme { get; set; }
+	}
 
-    public sealed class Body : ModelsDataObject {
+	public sealed class Body : ModelsDataObject {
 
-        public KernelInfo kernel_info { get; set; }
+		public KernelInfo kernel_info { get; set; }
 
-        public Initrd initrd { get; set; }
-    }
+		public Initrd initrd { get; set; }
+	}
 
-    public Body body { get; set; }
+	public Body body { get; set; }
 }

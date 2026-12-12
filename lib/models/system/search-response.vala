@@ -19,16 +19,16 @@
 
 public sealed class Apm.ModelsSearchResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    public GenericArray<ModelsPackageInfo> packages {
-        get; set; default = new GenericArray<ModelsPackageInfo> ();
-    }
+	public GenericArray<ModelsPackageInfo> packages {
+		get; set; default = new GenericArray<ModelsPackageInfo> ();
+	}
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "packages") {
-            return Deser.create_codec_for_array<ModelsPackageInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "packages") {
+			return Deser.create_codec_for_array<ModelsPackageInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

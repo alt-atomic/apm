@@ -19,30 +19,30 @@
 
 public sealed class Apm.ModelsApplicationReleaseArtifactInfo : ModelsDataObject {
 
-    [Description (nick = "type")]
-    public string type_ { get; set; }
+	[Description (nick = "type")]
+	public string type_ { get; set; }
 
-    public string platform { get; set; }
+	public string platform { get; set; }
 
-    public string[] locations { get; set; }
+	public string[] locations { get; set; }
 
-    public GenericArray<ModelsApplicationReleaseArtifactChecksumInfo> checksums {
-        get; set; default = new GenericArray<ModelsApplicationReleaseArtifactChecksumInfo> ();
-    }
+	public GenericArray<ModelsApplicationReleaseArtifactChecksumInfo> checksums {
+		get; set; default = new GenericArray<ModelsApplicationReleaseArtifactChecksumInfo> ();
+	}
 
-    public GenericArray<ModelsApplicationReleaseArtifactSizeInfo> sizes {
-        get; set; default = new GenericArray<ModelsApplicationReleaseArtifactSizeInfo> ();
-    }
+	public GenericArray<ModelsApplicationReleaseArtifactSizeInfo> sizes {
+		get; set; default = new GenericArray<ModelsApplicationReleaseArtifactSizeInfo> ();
+	}
 
-    public string filename { get; set; }
+	public string filename { get; set; }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "checksums") {
-            return Deser.create_codec_for_array<ModelsApplicationReleaseArtifactChecksumInfo> ();
-        }
-        if (property.name == "sizes") {
-            return Deser.create_codec_for_array<ModelsApplicationReleaseArtifactSizeInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "checksums") {
+			return Deser.create_codec_for_array<ModelsApplicationReleaseArtifactChecksumInfo> ();
+		}
+		if (property.name == "sizes") {
+			return Deser.create_codec_for_array<ModelsApplicationReleaseArtifactSizeInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

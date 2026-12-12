@@ -19,12 +19,12 @@
 
 public sealed class Apm.ModelsImageStatusImageData : ModelsDataObject {
 
-    public ModelsImageSpecImageInfo image { get; set; }
+	public ModelsImageSpecImageInfo image { get; set; }
 
-    public string version { get; set; }
+	public string version { get; set; }
 
-    public string timestamp { get; set; }
+	public string timestamp { get; set; }
 
-    [Description (nick = "imageDigest")]
-    public string image_digest { get; set; }
+	[Description (nick = "imageDigest")]
+	public string image_digest { get; set; }
 }

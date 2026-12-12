@@ -19,19 +19,19 @@
 
 public sealed class Apm.ModelsApplicationListResponse : ModelsDataObject {
 
-    [Description (nick = "totalCount")]
-    public int total_count { get; set; }
+	[Description (nick = "totalCount")]
+	public int total_count { get; set; }
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    public GenericArray<ModelsApplicationListComponentInfo> components {
-        get; set; default = new GenericArray<ModelsApplicationListComponentInfo> ();
-    }
+	public GenericArray<ModelsApplicationListComponentInfo> components {
+		get; set; default = new GenericArray<ModelsApplicationListComponentInfo> ();
+	}
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "components") {
-            return Deser.create_codec_for_array<ModelsApplicationListComponentInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "components") {
+			return Deser.create_codec_for_array<ModelsApplicationListComponentInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

@@ -24,39 +24,39 @@
  */
 public sealed class Apm.Applications : Module {
 
-    internal Applications (Transport transport) {
-        base (transport, "Applications");
-    }
+	internal Applications (Transport transport) {
+		base (transport, "Applications");
+	}
 
-    public async ModelsApplicationUpdateResponse update (
-        Cancellable? cancellable = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        return yield run<ModelsApplicationUpdateResponse> ("Update", null, cancellable, progress);
-    }
+	public async ModelsApplicationUpdateResponse update (
+		Cancellable? cancellable = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		return yield run<ModelsApplicationUpdateResponse> ("Update", null, cancellable, progress);
+	}
 
-    public async ModelsApplicationInfoResponse info (string name) throws GLib.Error {
-        return yield request<ModelsApplicationInfoResponse> ("Info", new Variant ("(s)", name));
-    }
+	public async ModelsApplicationInfoResponse info (string name) throws GLib.Error {
+		return yield request<ModelsApplicationInfoResponse> ("Info", new Variant ("(s)", name));
+	}
 
-    public async ModelsApplicationListResponse list (
-        ModelsListRequest? request = null
-    ) throws GLib.Error {
-        var request_json = yield Codec.encode (request);
-        return yield this.request<ModelsApplicationListResponse> ("List", new Variant ("(s)", request_json));
-    }
+	public async ModelsApplicationListResponse list (
+		ModelsListRequest? request = null
+	) throws GLib.Error {
+		var request_json = yield Codec.encode (request);
+		return yield this.request<ModelsApplicationListResponse> ("List", new Variant ("(s)", request_json));
+	}
 
-    public async string[] categories () throws GLib.Error {
-        var reply = yield transport.call (
-            Transport.PREFIX + iface,
-            "Categories",
-            null,
-            "(as)"
-        );
-        return reply.get_child_value (0).dup_strv ();
-    }
+	public async string[] categories () throws GLib.Error {
+		var reply = yield transport.call (
+			Transport.PREFIX + iface,
+			"Categories",
+			null,
+			"(as)"
+		);
+		return reply.get_child_value (0).dup_strv ();
+	}
 
-    public async GenericArray<ModelsFilterFieldsInfo> filter_fields () throws GLib.Error {
-        return yield request_array<ModelsFilterFieldsInfo> ("FilterFields", null);
-    }
+	public async GenericArray<ModelsFilterFieldsInfo> filter_fields () throws GLib.Error {
+		return yield request_array<ModelsFilterFieldsInfo> ("FilterFields", null);
+	}
 }

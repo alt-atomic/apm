@@ -19,16 +19,16 @@
 
 public sealed class Apm.ModelsRepoListResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    public GenericArray<ModelsRepoInfo> repositories { get; set; default = new GenericArray<ModelsRepoInfo> (); }
+	public GenericArray<ModelsRepoInfo> repositories { get; set; default = new GenericArray<ModelsRepoInfo> (); }
 
-    public int count { get; set; }
+	public int count { get; set; }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "repositories") {
-            return Deser.create_codec_for_array<ModelsRepoInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "repositories") {
+			return Deser.create_codec_for_array<ModelsRepoInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

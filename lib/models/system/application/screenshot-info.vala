@@ -19,24 +19,24 @@
 
 public sealed class Apm.ModelsApplicationScreenshotInfo : ModelsDataObject {
 
-    [Description (nick = "type")]
-    public string type_ { get; set; }
+	[Description (nick = "type")]
+	public string type_ { get; set; }
 
-    public string environment { get; set; }
+	public string environment { get; set; }
 
-    public HashTable<string, string> caption { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
+	public HashTable<string, string> caption { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
 
-    public GenericArray<ModelsApplicationImageInfo> images {
-        get; set; default = new GenericArray<ModelsApplicationImageInfo> ();
-    }
+	public GenericArray<ModelsApplicationImageInfo> images {
+		get; set; default = new GenericArray<ModelsApplicationImageInfo> ();
+	}
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "caption") {
-            return Deser.create_codec_for_map<string> ();
-        }
-        if (property.name == "images") {
-            return Deser.create_codec_for_array<ModelsApplicationImageInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "caption") {
+			return Deser.create_codec_for_map<string> ();
+		}
+		if (property.name == "images") {
+			return Deser.create_codec_for_array<ModelsApplicationImageInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

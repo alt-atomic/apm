@@ -19,19 +19,19 @@
 
 public sealed class Apm.ModelsDistroboxListResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    public GenericArray<ModelsDistroboxPackage> packages {
-        get; set; default = new GenericArray<ModelsDistroboxPackage> ();
-    }
+	public GenericArray<ModelsDistroboxPackage> packages {
+		get; set; default = new GenericArray<ModelsDistroboxPackage> ();
+	}
 
-    [Description (nick = "totalCount")]
-    public int total_count { get; set; }
+	[Description (nick = "totalCount")]
+	public int total_count { get; set; }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "packages") {
-            return Deser.create_codec_for_array<ModelsDistroboxPackage> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "packages") {
+			return Deser.create_codec_for_array<ModelsDistroboxPackage> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

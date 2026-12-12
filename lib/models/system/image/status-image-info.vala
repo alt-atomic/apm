@@ -19,9 +19,9 @@
 
 public sealed class Apm.ModelsImageStatusImageInfo : ModelsDataObject {
 
-    public ModelsImageStatusImageData image { get; set; }
+	public ModelsImageStatusImageData image { get; set; }
 
-    public bool pinned { get; set; }
+	public bool pinned { get; set; }
 
-    public string store { get; set; }
+	public string store { get; set; }
 }

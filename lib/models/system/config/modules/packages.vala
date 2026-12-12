@@ -19,27 +19,27 @@
 
 public sealed class Apm.ModelsConfigModulePackages : ModelsConfigModule {
 
-    public sealed class Body : ModelsDataObject {
+	public sealed class Body : ModelsDataObject {
 
-        public string[] install { get; set; }
+		public string[] install { get; set; }
 
-        public string[] remove { get; set; }
+		public string[] remove { get; set; }
 
-        public bool update { get; set; }
+		public bool update { get; set; }
 
-        public bool upgrade { get; set; }
+		public bool upgrade { get; set; }
 
-        public bool depends { get; set; }
+		public bool depends { get; set; }
 
-        public HashTable<string, string> options { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
+		public HashTable<string, string> options { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
 
-        public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-            if (property.name == "options") {
-                return Deser.create_codec_for_map<string> ();
-            }
-            return base.get_property_codec (property);
-        }
-    }
+		public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+			if (property.name == "options") {
+				return Deser.create_codec_for_map<string> ();
+			}
+			return base.get_property_codec (property);
+		}
+	}
 
-    public Body body { get; set; }
+	public Body body { get; set; }
 }

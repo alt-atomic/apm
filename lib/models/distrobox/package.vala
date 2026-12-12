@@ -19,17 +19,17 @@
 
 public sealed class Apm.ModelsDistroboxPackage : ModelsDataObject {
 
-    public string name { get; set; }
+	public string name { get; set; }
 
-    public string version { get; set; }
+	public string version { get; set; }
 
-    public string description { get; set; }
+	public string description { get; set; }
 
-    public string container { get; set; }
+	public string container { get; set; }
 
-    public bool installed { get; set; }
+	public bool installed { get; set; }
 
-    public bool exporting { get; set; }
+	public bool exporting { get; set; }
 
-    public string manager { get; set; }
+	public string manager { get; set; }
 }

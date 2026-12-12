@@ -19,26 +19,26 @@
 
 public sealed class Apm.ModelsApplicationProvidesInfo : ModelsDataObject {
 
-    public string[] binaries { get; set; }
+	public string[] binaries { get; set; }
 
-    public string[] fonts { get; set; }
+	public string[] fonts { get; set; }
 
-    public string[] modalias { get; set; }
+	public string[] modalias { get; set; }
 
-    public string[] mediatypes { get; set; }
+	public string[] mediatypes { get; set; }
 
-    public string[] ids { get; set; }
+	public string[] ids { get; set; }
 
-    public GenericArray<ModelsApplicationProvidesDbusInfo> dbus {
-        get; set; default = new GenericArray<ModelsApplicationProvidesDbusInfo> ();
-    }
+	public GenericArray<ModelsApplicationProvidesDbusInfo> dbus {
+		get; set; default = new GenericArray<ModelsApplicationProvidesDbusInfo> ();
+	}
 
-    public string[] libraries { get; set; }
+	public string[] libraries { get; set; }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "dbus") {
-            return Deser.create_codec_for_array<ModelsApplicationProvidesDbusInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "dbus") {
+			return Deser.create_codec_for_array<ModelsApplicationProvidesDbusInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

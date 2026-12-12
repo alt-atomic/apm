@@ -19,8 +19,8 @@
 
 public sealed class Apm.ModelsImageApplyResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    [Description (nick = "bootedImage")]
-    public ModelsBootImageInfo booted_image { get; set; }
+	[Description (nick = "bootedImage")]
+	public ModelsBootImageInfo booted_image { get; set; }
 }

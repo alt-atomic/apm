@@ -19,5 +19,5 @@
 
 public sealed class Apm.ModelsImageSpecInfo : ModelsDataObject {
 
-    public ModelsImageSpecImageInfo image { get; set; }
+	public ModelsImageSpecImageInfo image { get; set; }
 }

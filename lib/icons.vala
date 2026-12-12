@@ -22,17 +22,17 @@
  */
 public sealed class Apm.Icons : Module {
 
-    internal Icons (Transport transport) {
-        base (transport, "Icons");
-    }
+	internal Icons (Transport transport) {
+		base (transport, "Icons");
+	}
 
-    public async GLib.Bytes icon (string name, string container) throws GLib.Error {
-        var reply = yield transport.call (
-            Transport.PREFIX + iface,
-            "Icon",
-            new Variant ("(ss)", name, container),
-            "(ay)"
-        );
-        return reply.get_child_value (0).get_data_as_bytes ();
-    }
+	public async GLib.Bytes icon (string name, string container) throws GLib.Error {
+		var reply = yield transport.call (
+			Transport.PREFIX + iface,
+			"Icon",
+			new Variant ("(ss)", name, container),
+			"(ay)"
+		);
+		return reply.get_child_value (0).get_data_as_bytes ();
+	}
 }

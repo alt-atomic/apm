@@ -26,160 +26,160 @@
  */
 public sealed class Apm.Kernel : Module {
 
-    internal Kernel (Transport transport) {
-        base (transport, "Kernel");
-    }
+	internal Kernel (Transport transport) {
+		base (transport, "Kernel");
+	}
 
-    public async ModelsKernelListResponse list_kernels (
-        string flavour,
-        bool installed_only
-    ) throws GLib.Error {
-        return yield request<ModelsKernelListResponse> ("ListKernels", new Variant ("(sb)", flavour, installed_only));
-    }
+	public async ModelsKernelListResponse list_kernels (
+		string flavour,
+		bool installed_only
+	) throws GLib.Error {
+		return yield request<ModelsKernelListResponse> ("ListKernels", new Variant ("(sb)", flavour, installed_only));
+	}
 
-    public async ModelsKernelCurrentResponse current () throws GLib.Error {
-        return yield request<ModelsKernelCurrentResponse> ("Current", null);
-    }
+	public async ModelsKernelCurrentResponse current () throws GLib.Error {
+		return yield request<ModelsKernelCurrentResponse> ("Current", null);
+	}
 
-    public async ModelsInstallUpdateKernelResponse install (
-        string flavour,
-        string[] modules,
-        ModelsKernelOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsInstallUpdateKernelResponse> (
-            "Install",
-            new Variant ("(s^ass)", flavour, modules, options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsInstallUpdateKernelResponse install (
+		string flavour,
+		string[] modules,
+		ModelsKernelOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsInstallUpdateKernelResponse> (
+			"Install",
+			new Variant ("(s^ass)", flavour, modules, options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsInstallUpdateKernelResponse update (
-        string flavour,
-        string[] modules,
-        ModelsKernelOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsInstallUpdateKernelResponse> (
-            "Update",
-            new Variant ("(s^ass)", flavour, modules, options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsInstallUpdateKernelResponse update (
+		string flavour,
+		string[] modules,
+		ModelsKernelOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsInstallUpdateKernelResponse> (
+			"Update",
+			new Variant ("(s^ass)", flavour, modules, options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsInstallUpdateKernelResponse check_install (
-        string flavour,
-        string[] modules,
-        ModelsKernelOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsInstallUpdateKernelResponse> (
-            "CheckInstall",
-            new Variant ("(s^ass)", flavour, modules, options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsInstallUpdateKernelResponse check_install (
+		string flavour,
+		string[] modules,
+		ModelsKernelOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsInstallUpdateKernelResponse> (
+			"CheckInstall",
+			new Variant ("(s^ass)", flavour, modules, options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsInstallUpdateKernelResponse check_update (
-        string flavour,
-        string[] modules,
-        ModelsKernelOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsInstallUpdateKernelResponse> (
-            "CheckUpdate",
-            new Variant ("(s^ass)", flavour, modules, options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsInstallUpdateKernelResponse check_update (
+		string flavour,
+		string[] modules,
+		ModelsKernelOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsInstallUpdateKernelResponse> (
+			"CheckUpdate",
+			new Variant ("(s^ass)", flavour, modules, options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsCleanOldKernelsResponse clean_old (
-        ModelsKernelCleanOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsCleanOldKernelsResponse> (
-            "CleanOld",
-            new Variant ("(s)", options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsCleanOldKernelsResponse clean_old (
+		ModelsKernelCleanOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsCleanOldKernelsResponse> (
+			"CleanOld",
+			new Variant ("(s)", options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsCleanOldKernelsResponse check_clean_old (
-        ModelsKernelCleanOptions? options = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        var options_json = yield Codec.encode (options);
-        return yield run<ModelsCleanOldKernelsResponse> (
-            "CheckCleanOld",
-            new Variant ("(s)", options_json),
-            null,
-            progress
-        );
-    }
+	public async ModelsCleanOldKernelsResponse check_clean_old (
+		ModelsKernelCleanOptions? options = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		var options_json = yield Codec.encode (options);
+		return yield run<ModelsCleanOldKernelsResponse> (
+			"CheckCleanOld",
+			new Variant ("(s)", options_json),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsListKernelModulesResponse list_modules (string flavour) throws GLib.Error {
-        return yield request<ModelsListKernelModulesResponse> ("ListModules", new Variant ("(s)", flavour));
-    }
+	public async ModelsListKernelModulesResponse list_modules (string flavour) throws GLib.Error {
+		return yield request<ModelsListKernelModulesResponse> ("ListModules", new Variant ("(s)", flavour));
+	}
 
-    public async ModelsInstallKernelModulesResponse install_modules (
-        string flavour,
-        string[] modules,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        return yield run<ModelsInstallKernelModulesResponse> (
-            "InstallModules",
-            new Variant ("(s^as)", flavour, modules),
-            null,
-            progress
-        );
-    }
+	public async ModelsInstallKernelModulesResponse install_modules (
+		string flavour,
+		string[] modules,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		return yield run<ModelsInstallKernelModulesResponse> (
+			"InstallModules",
+			new Variant ("(s^as)", flavour, modules),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsInstallKernelModulesResponse check_install_modules (
-        string flavour,
-        string[] modules,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        return yield run<ModelsInstallKernelModulesResponse> (
-            "CheckInstallModules",
-            new Variant ("(s^as)", flavour, modules),
-            null,
-            progress
-        );
-    }
+	public async ModelsInstallKernelModulesResponse check_install_modules (
+		string flavour,
+		string[] modules,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		return yield run<ModelsInstallKernelModulesResponse> (
+			"CheckInstallModules",
+			new Variant ("(s^as)", flavour, modules),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsRemoveKernelModulesResponse remove_modules (
-        string flavour,
-        string[] modules,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        return yield run<ModelsRemoveKernelModulesResponse> (
-            "RemoveModules",
-            new Variant ("(s^as)", flavour, modules),
-            null,
-            progress
-        );
-    }
+	public async ModelsRemoveKernelModulesResponse remove_modules (
+		string flavour,
+		string[] modules,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		return yield run<ModelsRemoveKernelModulesResponse> (
+			"RemoveModules",
+			new Variant ("(s^as)", flavour, modules),
+			null,
+			progress
+		);
+	}
 
-    public async ModelsRemoveKernelModulesResponse check_remove_modules (
-        string flavour,
-        string[] modules,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        return yield run<ModelsRemoveKernelModulesResponse> (
-            "CheckRemoveModules",
-            new Variant ("(s^as)", flavour, modules),
-            null,
-            progress
-        );
-    }
+	public async ModelsRemoveKernelModulesResponse check_remove_modules (
+		string flavour,
+		string[] modules,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		return yield run<ModelsRemoveKernelModulesResponse> (
+			"CheckRemoveModules",
+			new Variant ("(s^as)", flavour, modules),
+			null,
+			progress
+		);
+	}
 }

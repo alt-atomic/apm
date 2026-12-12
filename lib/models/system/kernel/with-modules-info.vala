@@ -19,15 +19,15 @@
 
 public sealed class Apm.ModelsKernelWithModulesInfo : ModelsKernelInfo {
 
-    [Description (nick = "installedModules")]
-    public GenericArray<ModelsKernelModuleInfo> installed_modules {
-        get; set; default = new GenericArray<ModelsKernelModuleInfo> ();
-    }
+	[Description (nick = "installedModules")]
+	public GenericArray<ModelsKernelModuleInfo> installed_modules {
+		get; set; default = new GenericArray<ModelsKernelModuleInfo> ();
+	}
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "installed-modules") {
-            return Deser.create_codec_for_array<ModelsKernelModuleInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "installed-modules") {
+			return Deser.create_codec_for_array<ModelsKernelModuleInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

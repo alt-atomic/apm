@@ -19,9 +19,9 @@
 
 public sealed class Apm.ModelsDistroboxUpdateResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    public ModelsContainerInfo container { get; set; }
+	public ModelsContainerInfo container { get; set; }
 
-    public int count { get; set; }
+	public int count { get; set; }
 }

@@ -19,42 +19,42 @@
 
 public sealed class Apm.ModelsApplicationReleaseInfo : ModelsDataObject {
 
-    public string version { get; set; }
+	public string version { get; set; }
 
-    public string date { get; set; }
+	public string date { get; set; }
 
-    [Description (nick = "date_eol")]
-    public string date_eol { get; set; }
+	[Description (nick = "date_eol")]
+	public string date_eol { get; set; }
 
-    public int64 timestamp { get; set; }
+	public int64 timestamp { get; set; }
 
-    [Description (nick = "type")]
-    public string type_ { get; set; }
+	[Description (nick = "type")]
+	public string type_ { get; set; }
 
-    public string urgency { get; set; }
+	public string urgency { get; set; }
 
-    public HashTable<string, string> description { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
+	public HashTable<string, string> description { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
 
-    public ModelsApplicationReleaseUrlInfo url { get; set; }
+	public ModelsApplicationReleaseUrlInfo url { get; set; }
 
-    public GenericArray<ModelsApplicationReleaseIssueInfo> issues {
-        get; set; default = new GenericArray<ModelsApplicationReleaseIssueInfo> ();
-    }
+	public GenericArray<ModelsApplicationReleaseIssueInfo> issues {
+		get; set; default = new GenericArray<ModelsApplicationReleaseIssueInfo> ();
+	}
 
-    public GenericArray<ModelsApplicationReleaseArtifactInfo> artifacts {
-        get; set; default = new GenericArray<ModelsApplicationReleaseArtifactInfo> ();
-    }
+	public GenericArray<ModelsApplicationReleaseArtifactInfo> artifacts {
+		get; set; default = new GenericArray<ModelsApplicationReleaseArtifactInfo> ();
+	}
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "description") {
-            return Deser.create_codec_for_map<string> ();
-        }
-        if (property.name == "issues") {
-            return Deser.create_codec_for_array<ModelsApplicationReleaseIssueInfo> ();
-        }
-        if (property.name == "artifacts") {
-            return Deser.create_codec_for_array<ModelsApplicationReleaseArtifactInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "description") {
+			return Deser.create_codec_for_map<string> ();
+		}
+		if (property.name == "issues") {
+			return Deser.create_codec_for_array<ModelsApplicationReleaseIssueInfo> ();
+		}
+		if (property.name == "artifacts") {
+			return Deser.create_codec_for_array<ModelsApplicationReleaseArtifactInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }
