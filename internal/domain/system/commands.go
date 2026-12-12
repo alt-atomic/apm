@@ -18,6 +18,7 @@ package system
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -27,9 +28,13 @@ import (
 	"altlinux.space/alt-atomic/apm/internal/common/helper"
 	"altlinux.space/alt-atomic/apm/internal/common/reply"
 	"altlinux.space/alt-atomic/apm/internal/domain/system/appstream"
+	"altlinux.space/alt-atomic/apm/pkg/metainfo"
 
 	"github.com/urfave/cli/v3"
 )
+
+// ErrOSComponentNotFound indicates an empty result from the get-os-metainfo CLI.
+var ErrOSComponentNotFound = errors.New("operating-system component not found")
 
 // newErrorResponseFromError создаёт ответ с ошибкой, извлекая тип из apmerr.APMError.
 func newErrorResponseFromError(err error) reply.APIResponse {
@@ -378,6 +383,40 @@ func CommandList(appConfig *app.Config, reporter *reply.Reporter) *cli.Command {
 	}
 
 	cmds := []*cli.Command{
+		{
+			Name:      "get-os-metainfo",
+			Usage:     app.T_("Print the operating-system MetaInfo XML"),
+			ArgsUsage: "[ID]",
+			Hidden:    true,
+			Flags: []cli.Flag{
+				&cli.BoolFlag{Name: "compact", Usage: app.T_("Print XML on one line for an image label")},
+			},
+			Action: func(_ context.Context, cmd *cli.Command) (err error) {
+				defer func() {
+					if err != nil {
+						fmt.Fprintln(cmd.ErrWriter, err)
+					}
+				}()
+				if cmd.NArg() > 1 {
+					return fmt.Errorf("usage: apm system get-os-metainfo [--compact] [ID]")
+				}
+				data, err := metainfo.LookupOSComponent(cmd.Args().First())
+				if err != nil {
+					return err
+				}
+				if data == "" {
+					return ErrOSComponentNotFound
+				}
+				if cmd.Bool("compact") {
+					data, err = metainfo.CompactXML(data)
+					if err != nil {
+						return err
+					}
+				}
+				_, err = fmt.Fprint(cmd.Writer, data)
+				return err
+			},
+		},
 		{
 			Name:      "reinstall",
 			Usage:     app.T_("Reinstall packages"),

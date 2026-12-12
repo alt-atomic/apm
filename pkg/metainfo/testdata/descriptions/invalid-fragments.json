@@ -1,0 +1,9 @@
+{
+  "bare-ampersand": "<p>bad & entity</p>",
+  "injected-id": "</description><id>injected</id><description>",
+  "mismatched": "<p>mismatched</li>",
+  "second-description": "</description><description>",
+  "trailing-comment": "</description><!-- trailing -->",
+  "trailing-space": "</description> ",
+  "unclosed": "<p>unclosed"
+}

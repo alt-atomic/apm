@@ -238,6 +238,18 @@ private async void exercise_packages (ApiFixture f) throws Error {
 
 private async void exercise_applications (ApiFixture f) throws Error {
 	var c = f.client.applications;
+	string xml;
+	FileUtils.get_contents ("testdata/os.metainfo.xml", out xml);
+	f.expect ("Applications", "GetOSMetainfo", "(s)", xml);
+	assert ((yield c.get_os_metainfo ()) == xml);
+	assert (f.check ().get_child_value (0).get_string () == "");
+	string variants_json;
+	FileUtils.get_contents ("testdata/os-variants.json", out variants_json);
+	f.expect ("Applications", "ParseOSVariants", "(s)", variants_json);
+	var variants = yield c.parse_os_variants (xml);
+	assert (f.check ().get_child_value (0).get_string () == xml);
+	assert (variants.length == 1 && variants[0].image == "example/os");
+	assert (variants[0].name["ru"] == "ОС" && variants[0].conditions[0].type_ == "archs");
 	f.expect ("Applications", "Update", "()", "{\"message\":\"decoded\"}", true);
 	assert ((yield c.update ()).message == "decoded"); f.check ();
 	f.expect ("Applications", "Info", "(s)", "{\"message\":\"decoded\",\"pkgname\":\"hello\",\"components\":[{\"id\":\"org.example.App\",\"name\":{\"C\":\"App\"}}]}");
@@ -472,7 +484,7 @@ private async void exercise_all (ApiFixture f) throws Error {
 	yield exercise_icons (f);
 	yield exercise_errors (f);
 	yield exercise_precancelled (f);
-	assert (f.total_calls == 81);
+	assert (f.total_calls == 83);
 	assert (f.job_queries == 29);
 	Test.message ("67 public methods, 81 API requests, 29 Jobs.Get roundtrips, 8 pre-cancel checks");
 }

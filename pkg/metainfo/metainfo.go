@@ -29,9 +29,9 @@ type Developer struct {
 }
 
 type VariantCondition struct {
-	Type  string `yaml:"type" json:"type"`
-	Op    string `yaml:"op,omitempty" json:"op,omitempty"`
-	Value string `yaml:"value" json:"value"`
+	Type  string `xml:"type,attr" yaml:"type" json:"type"`
+	Op    string `xml:"op,attr,omitempty" yaml:"op,omitempty" json:"op,omitempty"`
+	Value string `xml:",chardata" yaml:"value" json:"value"`
 }
 
 type Variant struct {
@@ -76,14 +76,8 @@ type xmlDescription struct {
 	Markup string `xml:",innerxml"`
 }
 
-type xmlVariantCondition struct {
-	Type  string `xml:"type,attr"`
-	Op    string `xml:"op,attr,omitempty"`
-	Value string `xml:",chardata"`
-}
-
 type xmlVariantConditions struct {
-	Items []xmlVariantCondition `xml:"condition"`
+	Items []VariantCondition `xml:"condition"`
 }
 
 type xmlVariant struct {
@@ -218,16 +212,11 @@ func RenderOperatingSystem(component OperatingSystem) ([]byte, error) {
 		}
 		var conditions *xmlVariantConditions
 		if len(variant.Conditions) > 0 {
-			conditions = &xmlVariantConditions{}
+			conditions = &xmlVariantConditions{Items: variant.Conditions}
 			for i, condition := range variant.Conditions {
 				if strings.TrimSpace(condition.Type) == "" || strings.TrimSpace(condition.Value) == "" {
 					return nil, fmt.Errorf("invalid condition %d for variant %q: type and value are required", i, variant.Image)
 				}
-				conditions.Items = append(conditions.Items, xmlVariantCondition{
-					Type:  condition.Type,
-					Op:    condition.Op,
-					Value: condition.Value,
-				})
 			}
 		}
 		doc.Variants.Items = append(doc.Variants.Items, xmlVariant{

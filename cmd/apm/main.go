@@ -18,6 +18,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"sync"
@@ -104,6 +105,9 @@ func run() int {
 	})
 
 	if err := rootCommand.Run(rt.ctx, os.Args); err != nil {
+		if errors.Is(err, system.ErrOSComponentNotFound) {
+			return 3
+		}
 		return 1
 	}
 

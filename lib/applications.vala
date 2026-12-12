@@ -28,6 +28,16 @@ public sealed class Apm.Applications : Module {
 		base (transport, "Applications");
 	}
 
+	/** Return standalone XML, or an empty string when the OS component is missing. */
+	public async string get_os_metainfo (string id = "") throws GLib.Error {
+		return yield transport.request (iface, "GetOSMetainfo", new Variant ("(s)", id));
+	}
+
+	/** Read declared variants, including all translations, from an OS component. */
+	public async GenericArray<ModelsConfigModuleBranding.Variant> parse_os_variants (string xml) throws GLib.Error {
+		return yield request_array<ModelsConfigModuleBranding.Variant> ("ParseOSVariants", new Variant ("(s)", xml));
+	}
+
 	public async ModelsApplicationUpdateResponse update (
 		Cancellable? cancellable = null,
 		owned ProgressCallback? progress = null

@@ -13,7 +13,7 @@ import (
 	builtin "altlinux.space/alt-atomic/apm/pkg/build/modules"
 
 	"altlinux.space/alt-atomic/apm/internal/common/filter"
-	"altlinux.space/alt-atomic/apm/internal/common/metainfo"
+	"altlinux.space/alt-atomic/apm/pkg/metainfo"
 	"altlinux.space/alt-atomic/apm/pkg/osutils"
 
 	"github.com/thediveo/osrelease"

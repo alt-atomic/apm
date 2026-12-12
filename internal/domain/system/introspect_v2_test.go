@@ -1,11 +1,14 @@
 package system
 
 import (
+	"encoding/json"
+	"os"
 	"reflect"
 	"testing"
 
 	"altlinux.space/alt-atomic/apm/internal/common/dbusv2"
 	"altlinux.space/alt-atomic/apm/internal/common/dbusv2/wire"
+	"altlinux.space/alt-atomic/apm/pkg/metainfo"
 )
 
 func TestPackagesIntrospectionV2MatchesAPI(t *testing.T) {
@@ -38,5 +41,35 @@ func TestImageIntrospectionV2MatchesAPI(t *testing.T) {
 func TestApplicationsIntrospectionV2MatchesAPI(t *testing.T) {
 	if err := dbusv2.VerifyIntrospection(applicationsIntrospectionV2, &ApplicationsV2{}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestParseOSVariantsV2(t *testing.T) {
+	api := &ApplicationsV2{}
+	readXML := func(name string) string {
+		t.Helper()
+		data, err := os.ReadFile("testdata/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	raw, dbusErr := api.ParseOSVariants(readXML("with-variant.metainfo.xml"))
+	if dbusErr != nil {
+		t.Fatal(dbusErr)
+	}
+	var variants []metainfo.Variant
+	if err := json.Unmarshal([]byte(raw), &variants); err != nil {
+		t.Fatal(err)
+	}
+	if len(variants) != 1 || variants[0].Image != "example.org/os:stable" || variants[0].Name["ru"] != "ОС" {
+		t.Fatalf("unexpected variants: %s", raw)
+	}
+	raw, dbusErr = api.ParseOSVariants(readXML("no-variants.metainfo.xml"))
+	if raw != "[]" || dbusErr != nil {
+		t.Fatalf("empty variants: %q, %v", raw, dbusErr)
+	}
+	if _, err := api.ParseOSVariants(readXML("incomplete.xml")); err == nil {
+		t.Fatal("expected a D-Bus error for malformed MetaInfo")
 	}
 }

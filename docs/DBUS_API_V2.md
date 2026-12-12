@@ -193,13 +193,20 @@ gdbus monitor --system --dest org.altlinux.APM --object-path /org/altlinux/APM2
 
 ### `org.altlinux.APM2.Applications`
 
-| Метод          | Аргументы         | Ответ            |
-|----------------|-------------------|------------------|
-| `Update`       | —                 | `job: s`         |
-| `Info`         | `name: s`         | `json: s`        |
-| `List`         | `request_json: s` | `json: s`        |
-| `Categories`   | —                 | `categories: as` |
-| `FilterFields` | —                 | `json: s`        |
+| Метод             | Аргументы         | Ответ            |
+|-------------------|-------------------|------------------|
+| `Update`          | —                 | `job: s`         |
+| `Info`            | `name: s`         | `json: s`        |
+| `List`            | `request_json: s` | `json: s`        |
+| `Categories`      | —                 | `categories: as` |
+| `FilterFields`    | —                 | `json: s`        |
+| `GetOSMetainfo`   | `id: s`           | `xml: s`         |
+| `ParseOSVariants` | `xml: s`          | `json: s`        |
+
+`GetOSMetainfo` с пустым ID возвращает компонент текущей ОС. При отсутствии компонента
+ответом служит пустая строка. `ParseOSVariants` принимает XML компонента и возвращает
+массив вариантов в порядке объявления, с полями `image`, `conditions` и словарями переводов
+`name`, `summary`, `description`. Пустому списку вариантов соответствует `[]`.
 
 ## Ядра
 
