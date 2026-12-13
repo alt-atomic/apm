@@ -24,4 +24,7 @@ version = extract_project_version('meson.build')
 if version:
     if '--raw' not in sys.argv[1:]:
         version = version.replace('.rc', '')
+    if '--soversion' in sys.argv[1:]:
+        version_parts = version.split('.')
+        version = '.'.join(version_parts[:2]) if version_parts[0] == '0' else version_parts[0]
     print(version)
