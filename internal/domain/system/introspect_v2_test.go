@@ -8,6 +8,7 @@ import (
 
 	"altlinux.space/alt-atomic/apm/internal/common/dbusv2"
 	"altlinux.space/alt-atomic/apm/internal/common/dbusv2/wire"
+	"altlinux.space/alt-atomic/apm/internal/domain/system/appstream"
 	"altlinux.space/alt-atomic/apm/pkg/metainfo"
 )
 
@@ -45,7 +46,7 @@ func TestApplicationsIntrospectionV2MatchesAPI(t *testing.T) {
 }
 
 func TestParseOSVariantsV2(t *testing.T) {
-	api := &ApplicationsV2{}
+	api := &ApplicationsV2{ctx: t.Context(), actions: &appstream.Actions{}}
 	readXML := func(name string) string {
 		t.Helper()
 		data, err := os.ReadFile("testdata/" + name)
@@ -69,7 +70,15 @@ func TestParseOSVariantsV2(t *testing.T) {
 	if raw != "[]" || dbusErr != nil {
 		t.Fatalf("empty variants: %q, %v", raw, dbusErr)
 	}
-	if _, err := api.ParseOSVariants(readXML("incomplete.xml")); err == nil {
-		t.Fatal("expected a D-Bus error for malformed MetaInfo")
+	if _, err := api.ParseOSVariants(readXML("incomplete.xml")); err == nil || err.Name != "org.altlinux.APM.Error.Validation" {
+		t.Fatalf("expected a validation error for malformed MetaInfo, got %v", err)
+	}
+}
+
+func TestGetOSMetainfoV2Missing(t *testing.T) {
+	api := &ApplicationsV2{ctx: t.Context(), actions: &appstream.Actions{}}
+	data, err := api.GetOSMetainfo("org.example.apm-test-nonexistent-system-component")
+	if err != nil || data != "" {
+		t.Fatalf("missing component: got %q, %v", data, err)
 	}
 }

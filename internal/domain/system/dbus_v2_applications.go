@@ -29,7 +29,6 @@ import (
 	"altlinux.space/alt-atomic/apm/internal/common/polkit"
 	"altlinux.space/alt-atomic/apm/internal/common/swcat"
 	"altlinux.space/alt-atomic/apm/internal/domain/system/appstream"
-	"altlinux.space/alt-atomic/apm/pkg/metainfo"
 
 	"github.com/godbus/dbus/v5"
 )
@@ -125,15 +124,12 @@ func (w *ApplicationsV2) FilterFields() (string, *dbus.Error) {
 
 // GetOSMetainfo returns the standalone OS component XML. An empty ID selects the current OS.
 func (w *ApplicationsV2) GetOSMetainfo(id string) (string, *dbus.Error) {
-	data, err := metainfo.LookupOSComponent(id)
+	data, err := w.actions.GetOSMetainfo(w.ctx, id, false)
 	return data, wire.Error(err)
 }
 
 // ParseOSVariants reads the image variants and their localized fields from a supplied component.
 func (w *ApplicationsV2) ParseOSVariants(data string) (string, *dbus.Error) {
-	variants, err := metainfo.ParseVariants([]byte(data))
-	if err != nil {
-		return "", wire.Error(apmerr.New(apmerr.ErrorTypeValidation, err))
-	}
-	return wire.JSONReply(variants, nil)
+	variants, err := w.actions.ParseOSVariants(w.ctx, data)
+	return wire.JSONReply(variants, err)
 }

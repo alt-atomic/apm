@@ -27,6 +27,7 @@ import (
 	_package "altlinux.space/alt-atomic/apm/internal/common/apt/package"
 	"altlinux.space/alt-atomic/apm/internal/common/reply"
 	"altlinux.space/alt-atomic/apm/internal/common/swcat"
+	"altlinux.space/alt-atomic/apm/pkg/metainfo"
 )
 
 // Actions объединяет методы для управления AppStream данными.
@@ -149,4 +150,28 @@ func (a *Actions) Categories(ctx context.Context) (*CategoriesResponse, error) {
 // GetFilterFields возвращает список полей для фильтрации.
 func (a *Actions) GetFilterFields(_ context.Context) (FilterFieldsAppStreamResponse, error) {
 	return swcat.FilterConfig.FieldsInfo(), nil
+}
+
+// GetOSMetainfo возвращает XML компонента ОС или пустую строку, если компонент отсутствует.
+func (a *Actions) GetOSMetainfo(_ context.Context, id string, compact bool) (string, error) {
+	data, err := metainfo.LookupOSComponent(id)
+	if err != nil {
+		return "", apmerr.New(apmerr.ErrorTypeImage, err)
+	}
+	if compact {
+		data, err = metainfo.CompactXML(data)
+		if err != nil {
+			return "", apmerr.New(apmerr.ErrorTypeImage, err)
+		}
+	}
+	return data, nil
+}
+
+// ParseOSVariants извлекает варианты образов и их переводы из MetaInfo.
+func (a *Actions) ParseOSVariants(_ context.Context, data string) ([]metainfo.Variant, error) {
+	variants, err := metainfo.ParseVariants([]byte(data))
+	if err != nil {
+		return nil, apmerr.New(apmerr.ErrorTypeValidation, err)
+	}
+	return variants, nil
 }
