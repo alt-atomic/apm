@@ -1,0 +1,12 @@
+<components origin="compat" priority="5">
+  <component type="operating-system">
+    <id>org.example.Shared</id>
+    <name>Preferred OS</name>
+    <summary>Higher priority</summary>
+    <x-variants>
+      <variant>
+        <image>example.org/preferred:latest</image>
+      </variant>
+    </x-variants>
+  </component>
+</components>

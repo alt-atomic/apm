@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"altlinux.space/alt-atomic/apm/internal/common/metainfo"
+	"altlinux.space/alt-atomic/apm/pkg/metainfo"
 	"github.com/goccy/go-yaml"
 )
 

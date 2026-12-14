@@ -1,0 +1,14 @@
+[
+  {
+    "image": "example/os",
+    "name": {
+      "ru": "ОС"
+    },
+    "conditions": [
+      {
+        "type": "archs",
+        "value": "x86_64"
+      }
+    ]
+  }
+]

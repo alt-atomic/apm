@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"maps"
 
-	"altlinux.space/alt-atomic/apm/internal/common/metainfo"
+	"altlinux.space/alt-atomic/apm/pkg/metainfo"
 )
 
 // BrandingMetainfo describes the optional fields of an operating-system component.

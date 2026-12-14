@@ -1,0 +1,8 @@
+<component>
+  <!-- a
+b -->
+  <?instruction a
+b?>
+  <name><![CDATA[one
+two <]]></name>
+</component>

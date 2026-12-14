@@ -24,8 +24,10 @@ jobs:
             golang \
             gcc-c++ \
             libapt-devel \
-            libappstream-devel \
             'pkgconfig(systemd)' \
+            appstream \
+            libappstream-gir \
+            python3-module-pygobject3-nox \
             podman \
             rsync
 
@@ -33,10 +35,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Go vet
-        run: go vet ./...
+        run: |
+          go vet ./...
+          go -C pkg/metainfo vet ./...
 
       - name: Unit tests
         run: go test ./internal/... ./pkg/...
+
+      - name: MetaInfo compatibility tests
+        run: go -C pkg/metainfo test -tags=appstreamcompat ./...
 
       - name: Build test container image
         run: podman build -f Dockerfile.test -t apm-test:latest .
@@ -63,7 +70,6 @@ jobs:
             meson \
             gcc-c++ \
             libapt-devel \
-            libappstream-devel \
             libdeser-devel \
             gobject-introspection-devel \
             vala \

@@ -21,6 +21,7 @@ if get_option('integration_tests')
   test(
     'libapm-api',
     executable('libapm-api-test', 'api-test.vala', dependencies: [libapm_dep]),
+    workdir: meson.current_source_dir(),
     timeout: 120,
   )
 

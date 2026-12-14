@@ -1,0 +1,42 @@
+<components origin="compat">
+  <component type="operating-system">
+    <id>org.example.OS</id>
+    <name>Example</name>
+    <name xml:lang="ru">Пример</name>
+    <summary>Example &amp; co</summary>
+    <summary xml:lang="ru">Пример ОС</summary>
+    <description>
+      <p>A &amp; B</p>
+      <ul>
+        <li>One</li>
+      </ul>
+    </description>
+    <description xml:lang="ru">
+      <p>А и Б</p>
+      <ul>
+        <li>Один</li>
+      </ul>
+    </description>
+    <x-variants>
+      <variant>
+        <image>example:latest</image>
+        <name>Example</name>
+        <name xml:lang="ru">Пример</name>
+        <summary>Example &amp; co</summary>
+        <summary xml:lang="ru">Пример ОС</summary>
+        <description>
+          <p>A &amp; B</p>
+          <ul>
+            <li>One</li>
+          </ul>
+        </description>
+        <description xml:lang="ru">
+          <p>А и Б</p>
+          <ul>
+            <li>Один</li>
+          </ul>
+        </description>
+      </variant>
+    </x-variants>
+  </component>
+</components>
