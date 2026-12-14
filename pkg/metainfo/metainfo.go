@@ -68,7 +68,7 @@ func ReverseDNS(home, suffix string) string {
 }
 
 type xmlText struct {
-	Lang string `xml:"xml:lang,attr,omitempty"`
+	Lang string `xml:"http://www.w3.org/XML/1998/namespace lang,attr,omitempty"`
 	Text string `xml:",chardata"`
 }
 

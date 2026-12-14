@@ -9,18 +9,13 @@ import (
 	"strings"
 )
 
-type translatedValue struct {
-	Lang  string `xml:"http://www.w3.org/XML/1998/namespace lang,attr"`
-	Value string `xml:",chardata"`
-}
-
-func translations(values []translatedValue) map[string]string {
+func translations(values []xmlText) map[string]string {
 	if len(values) == 0 {
 		return nil
 	}
 	result := make(map[string]string, len(values))
 	for _, v := range values {
-		result[cmp.Or(v.Lang, "C")] = v.Value
+		result[cmp.Or(v.Lang, "C")] = v.Text
 	}
 	return result
 }
@@ -74,8 +69,8 @@ func ParseVariants(data []byte) ([]Variant, error) {
 		Variants []struct {
 			Image       string                  `xml:"image"`
 			Conditions  []VariantCondition      `xml:"conditions>condition"`
-			Name        []translatedValue       `xml:"name"`
-			Summary     []translatedValue       `xml:"summary"`
+			Name        []xmlText               `xml:"name"`
+			Summary     []xmlText               `xml:"summary"`
 			Description []translatedDescription `xml:"description"`
 		} `xml:"x-variants>variant"`
 	}
