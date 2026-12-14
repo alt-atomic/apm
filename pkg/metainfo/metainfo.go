@@ -88,6 +88,20 @@ type xmlVariant struct {
 	Description *xmlDescription       `xml:"description"`
 }
 
+type xmlVariants struct {
+	Items []xmlVariant `xml:"variant"`
+}
+
+type xmlURL struct {
+	Type string `xml:"type,attr"`
+	URL  string `xml:",chardata"`
+}
+
+type xmlDeveloper struct {
+	ID   string `xml:"id,attr,omitempty"`
+	Name string `xml:"name"`
+}
+
 type xmlRelease struct {
 	Version     string          `xml:"version,attr"`
 	Date        string          `xml:"date,attr,omitempty"`
@@ -102,19 +116,11 @@ type xmlComponent struct {
 	Name        []xmlText       `xml:"name"`
 	Summary     []xmlText       `xml:"summary"`
 	Description *xmlDescription `xml:"description"`
-	Variants    *struct {
-		Items []xmlVariant `xml:"variant"`
-	} `xml:"x-variants,omitempty"`
-	Homepage *struct {
-		Type string `xml:"type,attr"`
-		URL  string `xml:",chardata"`
-	} `xml:"url,omitempty"`
-	License   string `xml:"metadata_license"`
-	Developer *struct {
-		ID   string `xml:"id,attr,omitempty"`
-		Name string `xml:"name"`
-	} `xml:"developer,omitempty"`
-	Releases []xmlRelease `xml:"releases>release"`
+	Variants    *xmlVariants    `xml:"x-variants,omitempty"`
+	Homepage    *xmlURL         `xml:"url,omitempty"`
+	License     string          `xml:"metadata_license"`
+	Developer   *xmlDeveloper   `xml:"developer,omitempty"`
+	Releases    []xmlRelease    `xml:"releases>release"`
 }
 
 func localizedTexts(values map[string]string) []xmlText {
@@ -189,16 +195,10 @@ func RenderOperatingSystem(component OperatingSystem) ([]byte, error) {
 		return nil, err
 	}
 	if home := component.Homepage; home != "" {
-		doc.Homepage = &struct {
-			Type string `xml:"type,attr"`
-			URL  string `xml:",chardata"`
-		}{"homepage", home}
+		doc.Homepage = &xmlURL{Type: "homepage", URL: home}
 	}
 	if developer := component.Developer; developer != nil {
-		doc.Developer = &struct {
-			ID   string `xml:"id,attr,omitempty"`
-			Name string `xml:"name"`
-		}{developer.ID, developer.Name}
+		doc.Developer = &xmlDeveloper{ID: developer.ID, Name: developer.Name}
 	}
 	for _, variant := range component.Variants {
 		description, err := descriptions(variant.Description)
@@ -206,9 +206,7 @@ func RenderOperatingSystem(component OperatingSystem) ([]byte, error) {
 			return nil, err
 		}
 		if doc.Variants == nil {
-			doc.Variants = &struct {
-				Items []xmlVariant `xml:"variant"`
-			}{}
+			doc.Variants = &xmlVariants{}
 		}
 		var conditions *xmlVariantConditions
 		if len(variant.Conditions) > 0 {
