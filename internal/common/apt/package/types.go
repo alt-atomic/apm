@@ -22,8 +22,9 @@ import (
 
 	"altlinux.space/alt-atomic/apm/internal/common/helper"
 	"altlinux.space/alt-atomic/apm/internal/common/reply"
-	"altlinux.space/alt-atomic/apm/internal/common/swcat"
 	"altlinux.space/alt-atomic/apm/pkg/render"
+
+	"go.alt-gnome.ru/x/appstream"
 )
 
 // Регистрируем текстовый вид полей пакета
@@ -62,27 +63,27 @@ func formatTypePackageValue(key string, value interface{}) (string, bool) {
 
 // Package описывает структуру для хранения информации о пакете.
 type Package struct {
-	Name             string            `json:"name"`
-	Architecture     string            `json:"architecture"`
-	Section          string            `json:"section"`
-	InstalledSize    int               `json:"installedSize"`
-	Maintainer       string            `json:"maintainer"`
-	Version          string            `json:"version"`
-	VersionRaw       string            `json:"versionRaw"`
-	VersionInstalled string            `json:"versionInstalled"`
-	Depends          []string          `json:"depends"`
-	Aliases          []string          `json:"aliases"`
-	Provides         []string          `json:"provides"`
-	Size             int               `json:"size"`
-	Filename         string            `json:"filename"`
-	Summary          string            `json:"summary"`
-	Description      string            `json:"description"`
-	AppStream        []swcat.Component `json:"appStream,omitempty"`
-	HasAppStream     bool              `json:"-"`
-	Changelog        string            `json:"lastChangelog"`
-	Installed        bool              `json:"installed"`
-	TypePackage      int               `json:"typePackage"`
-	Files            []string          `json:"files"`
+	Name             string                       `json:"name"`
+	Architecture     string                       `json:"architecture"`
+	Section          string                       `json:"section"`
+	InstalledSize    int                          `json:"installedSize"`
+	Maintainer       string                       `json:"maintainer"`
+	Version          string                       `json:"version"`
+	VersionRaw       string                       `json:"versionRaw"`
+	VersionInstalled string                       `json:"versionInstalled"`
+	Depends          []string                     `json:"depends"`
+	Aliases          []string                     `json:"aliases"`
+	Provides         []string                     `json:"provides"`
+	Size             int                          `json:"size"`
+	Filename         string                       `json:"filename"`
+	Summary          string                       `json:"summary"`
+	Description      string                       `json:"description"`
+	AppStream        []appstream.CatalogComponent `json:"appStream,omitempty"`
+	HasAppStream     bool                         `json:"-"`
+	Changelog        string                       `json:"lastChangelog"`
+	Installed        bool                         `json:"installed"`
+	TypePackage      int                          `json:"typePackage"`
+	Files            []string                     `json:"files"`
 }
 
 type PackageType uint8

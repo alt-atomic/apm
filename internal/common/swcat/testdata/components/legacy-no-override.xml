@@ -1,0 +1,13 @@
+<component type="desktop">
+	<id>modern.desktop</id>
+	<pkgname>modern-app</pkgname>
+	<name>Modern Name</name>
+	<summary>Modern Summary</summary>
+	<project_license>MIT</project_license>
+	<metadata_license>CC0-1.0</metadata_license>
+	<update_contact>modern@example.com</update_contact>
+	<launchable type="desktop-id">modern.desktop</launchable>
+	<_name>Legacy Name</_name>
+	<licence>GPL-2.0</licence>
+	<updatecontact>legacy@example.com</updatecontact>
+</component>

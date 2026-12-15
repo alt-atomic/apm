@@ -23,10 +23,11 @@ import (
 	_package "altlinux.space/alt-atomic/apm/internal/common/apt/package"
 	"altlinux.space/alt-atomic/apm/internal/common/filter"
 	"altlinux.space/alt-atomic/apm/internal/common/imagesvc"
-	"altlinux.space/alt-atomic/apm/internal/common/swcat"
 	"altlinux.space/alt-atomic/apm/internal/domain/system/temporary"
 	aptBinding "altlinux.space/alt-atomic/apm/pkg/apt"
 	aptLib "altlinux.space/alt-atomic/apm/pkg/apt/lib"
+
+	"go.alt-gnome.ru/x/appstream"
 )
 
 // aptActionsService определяет методы для APT операций с пакетами.
@@ -105,5 +106,5 @@ type temporaryConfigService interface {
 
 // appStreamService определяет методы для работы с AppStream данными.
 type appStreamService interface {
-	GetByPkgNames(ctx context.Context, names []string) (map[string][]swcat.Component, error)
+	GetByPkgNames(ctx context.Context, names []string) (map[string][]appstream.CatalogComponent, error)
 }

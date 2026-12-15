@@ -2,8 +2,35 @@ package icon
 
 import (
 	"bytes"
+	_ "embed"
+	"os"
+	"path/filepath"
 	"testing"
+
+	"github.com/stretchr/testify/require"
+	"go.alt-gnome.ru/x/appstream"
 )
+
+//go:embed testdata/editor.xml
+var editorCatalog []byte
+
+//go:embed testdata/editor-hidpi.xml
+var editorHiDPICatalog []byte
+
+func TestLoadSWCatalogsPreservesIconScale(t *testing.T) {
+	dir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "editor.xml"), editorCatalog, 0600))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "editor-hidpi.xml"), editorHiDPICatalog, 0600))
+
+	packages, err := NewSwCatIconService(dir, "", nil).LoadSWCatalogs(t.Context())
+	require.NoError(t, err)
+	require.Len(t, packages, 1)
+	require.Equal(t, "editor", packages[0].PkgName)
+	require.Equal(t, []appstream.Icon{
+		{Type: "cached", Width: 64, Height: 64, Value: "editor.png"},
+		{Type: "cached", Width: 64, Height: 64, Scale: 2, Value: "editor.png"},
+	}, packages[0].Icons)
+}
 
 func TestCompressDecompressRoundtrip(t *testing.T) {
 	testData := [][]byte{

@@ -17,43 +17,53 @@
 package swcat
 
 import (
+	"embed"
 	"encoding/json"
 	"encoding/xml"
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
+
+	"altlinux.space/alt-atomic/apm/internal/common/reply"
+	"altlinux.space/alt-atomic/apm/internal/common/testutil"
+
+	"github.com/stretchr/testify/require"
+	"go.alt-gnome.ru/x/appstream"
 )
 
-func TestXMLParseRealComponent(t *testing.T) {
-	raw := `<component type="desktop">
-		<id>0ad.desktop</id>
-		<metadata_license>CC0-1.0</metadata_license>
-		<name>0 A.D.</name>
-		<summary>A real-time strategy game of ancient warfare</summary>
-		<summary xml:lang="de">Ein Echtzeitstrategiespiel</summary>
-		<summary xml:lang="ru">Игра в жанре исторической стратегии в реальном времени</summary>
-		<url type="homepage">https://play0ad.com/</url>
-		<description>
-			<p>0 A.D. is a free software, cross-platform RTS game.</p>
-		</description>
-		<keywords>
-			<keyword>RTS</keyword>
-			<keyword>History</keyword>
-			<keyword>Warfare</keyword>
-		</keywords>
-		<categories>
-			<category>Game</category>
-			<category>StrategyGame</category>
-		</categories>
-		<pkgname>0ad</pkgname>
-		<releases>
-			<release date="2024-10-15" version="0.27.1" type="stable"/>
-		</releases>
-	</component>`
+//go:embed testdata/editor.xml
+var editorCatalog []byte
 
-	var comp Component
-	if err := xml.Unmarshal([]byte(raw), &comp); err != nil {
-		t.Fatalf("xml.Unmarshal failed: %v", err)
-	}
+//go:embed testdata/editor.json
+var expectedEditorPackages string
+
+func TestLoadCatalogComponents(t *testing.T) {
+	dir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "editor.xml"), editorCatalog, 0600))
+	service := NewSwCatService(dir, reply.NewReporter(testutil.JsonAppConfig()))
+	packages, err := service.Load(t.Context())
+	require.NoError(t, err)
+
+	data, err := json.Marshal(packages)
+	require.NoError(t, err)
+	require.JSONEq(t, expectedEditorPackages, string(data))
+}
+
+//go:embed testdata/components/*.xml
+var componentFixtures embed.FS
+
+func readTestComponent(t *testing.T, name string) appstream.CatalogComponent {
+	t.Helper()
+	data, err := componentFixtures.ReadFile("testdata/components/" + name)
+	require.NoError(t, err)
+	var component appstream.CatalogComponent
+	require.NoError(t, xml.Unmarshal(data, &component))
+	return component
+}
+
+func TestXMLParseRealComponent(t *testing.T) {
+	comp := readTestComponent(t, "0ad.xml")
 
 	if comp.Type != "desktop" {
 		t.Errorf("Type = %q, want %q", comp.Type, "desktop")
@@ -91,25 +101,7 @@ func TestXMLParseRealComponent(t *testing.T) {
 }
 
 func TestXMLParseReleaseWithDetails(t *testing.T) {
-	raw := `<component type="desktop">
-		<id>test.desktop</id>
-		<pkgname>test</pkgname>
-		<releases>
-			<release date="2024-10-15" version="1.2.0" type="stable" urgency="high">
-				<description>
-					<p>New features and bug fixes</p>
-					<p xml:lang="ru">Новые функции и исправления</p>
-				</description>
-				<url type="details">https://example.com/releases/1.2.0</url>
-			</release>
-			<release date="2024-08-01" version="1.1.0"/>
-		</releases>
-	</component>`
-
-	var comp Component
-	if err := xml.Unmarshal([]byte(raw), &comp); err != nil {
-		t.Fatalf("xml.Unmarshal failed: %v", err)
-	}
+	comp := readTestComponent(t, "releases.xml")
 
 	if len(comp.Releases) != 2 {
 		t.Fatalf("Releases count = %d, want 2", len(comp.Releases))
@@ -151,20 +143,7 @@ func TestXMLParseReleaseWithDetails(t *testing.T) {
 }
 
 func TestXMLParseLaunchableAndContentRating(t *testing.T) {
-	raw := `<component type="desktop">
-		<id>net.86box.86Box</id>
-		<pkgname>86box</pkgname>
-		<launchable type="desktop-id">net.86box.86Box.desktop</launchable>
-		<content_rating type="oars-1.0">
-			<content_attribute id="violence-cartoon">mild</content_attribute>
-			<content_attribute id="violence-fantasy">mild</content_attribute>
-		</content_rating>
-	</component>`
-
-	var comp Component
-	if err := xml.Unmarshal([]byte(raw), &comp); err != nil {
-		t.Fatalf("xml.Unmarshal failed: %v", err)
-	}
+	comp := readTestComponent(t, "launchable-rating.xml")
 
 	if comp.Launchable == nil {
 		t.Fatal("Launchable is nil")
@@ -188,22 +167,7 @@ func TestXMLParseLaunchableAndContentRating(t *testing.T) {
 }
 
 func TestXMLParseScreenshots(t *testing.T) {
-	raw := `<component type="desktop">
-		<id>test.desktop</id>
-		<pkgname>test</pkgname>
-		<screenshots>
-			<screenshot type="default" environment="gnome">
-				<caption>Main screen</caption>
-				<caption xml:lang="ru">Главный экран</caption>
-				<image type="source" width="905" height="650">https://example.com/screen.png</image>
-			</screenshot>
-		</screenshots>
-	</component>`
-
-	var comp Component
-	if err := xml.Unmarshal([]byte(raw), &comp); err != nil {
-		t.Fatalf("xml.Unmarshal failed: %v", err)
-	}
+	comp := readTestComponent(t, "screenshots.xml")
 
 	if len(comp.Screenshots) != 1 {
 		t.Fatalf("Screenshots count = %d, want 1", len(comp.Screenshots))
@@ -227,17 +191,7 @@ func TestXMLParseScreenshots(t *testing.T) {
 }
 
 func TestXMLParseIcons(t *testing.T) {
-	raw := `<component type="desktop">
-		<id>7colors.desktop</id>
-		<pkgname>7colors</pkgname>
-		<icon type="cached" width="64" height="64">7colors.png</icon>
-		<icon type="cached" width="128" height="128">7colors.png</icon>
-	</component>`
-
-	var comp Component
-	if err := xml.Unmarshal([]byte(raw), &comp); err != nil {
-		t.Fatalf("xml.Unmarshal failed: %v", err)
-	}
+	comp := readTestComponent(t, "icons.xml")
 
 	if len(comp.Icons) != 2 {
 		t.Fatalf("Icons count = %d, want 2", len(comp.Icons))
@@ -248,7 +202,7 @@ func TestXMLParseIcons(t *testing.T) {
 }
 
 func TestLocalizedMapMarshalJSON(t *testing.T) {
-	input := LocalizedMap{
+	input := appstream.LocalizedMap{
 		{Lang: "", Value: "0 A.D."},
 		{Lang: "ru", Value: "0 A.D. (рус)"},
 	}
@@ -271,7 +225,7 @@ func TestLocalizedMapMarshalJSON(t *testing.T) {
 }
 
 func TestLocalizedMapMarshalJSONDuplicateLang(t *testing.T) {
-	input := LocalizedMap{
+	input := appstream.LocalizedMap{
 		{Lang: "en", Value: "First"},
 		{Lang: "en", Value: "Second"},
 	}
@@ -292,7 +246,7 @@ func TestLocalizedMapMarshalJSONDuplicateLang(t *testing.T) {
 
 func TestLocalizedMapUnmarshalJSON(t *testing.T) {
 	data := `{"C": "Firefox", "ru": "Фаерфокс"}`
-	var result LocalizedMap
+	var result appstream.LocalizedMap
 	if err := json.Unmarshal([]byte(data), &result); err != nil {
 		t.Fatalf("Unmarshal failed: %v", err)
 	}
@@ -310,7 +264,7 @@ func TestLocalizedMapUnmarshalJSON(t *testing.T) {
 }
 
 func TestURLMapMarshalJSON(t *testing.T) {
-	input := URLMap{
+	input := appstream.URLMap{
 		{Type: "homepage", Value: "https://play0ad.com/"},
 		{Type: "bugtracker", Value: "https://bugs.example.com/"},
 	}
@@ -334,7 +288,7 @@ func TestURLMapMarshalJSON(t *testing.T) {
 
 func TestURLMapUnmarshalJSON(t *testing.T) {
 	data := `{"homepage": "https://example.com", "bugtracker": "https://bugs.example.com"}`
-	var result URLMap
+	var result appstream.URLMap
 	if err := json.Unmarshal([]byte(data), &result); err != nil {
 		t.Fatalf("Unmarshal failed: %v", err)
 	}
@@ -349,7 +303,7 @@ func TestURLMapUnmarshalJSON(t *testing.T) {
 }
 
 func TestKeywordListMarshalJSON(t *testing.T) {
-	input := KeywordList{
+	input := appstream.KeywordList{
 		{Value: "RTS"},
 		{Value: "History"},
 		{Value: "Warfare"},
@@ -372,7 +326,7 @@ func TestKeywordListMarshalJSON(t *testing.T) {
 
 func TestKeywordListUnmarshalJSON(t *testing.T) {
 	data := `["RTS", "History", "Warfare"]`
-	var result KeywordList
+	var result appstream.KeywordList
 	if err := json.Unmarshal([]byte(data), &result); err != nil {
 		t.Fatalf("Unmarshal failed: %v", err)
 	}
@@ -383,7 +337,7 @@ func TestKeywordListUnmarshalJSON(t *testing.T) {
 }
 
 func TestContentAttributeMapMarshalJSON(t *testing.T) {
-	input := ContentAttributeMap{
+	input := appstream.ContentAttributeMap{
 		{ID: "violence-cartoon", Value: "mild"},
 		{ID: "violence-fantasy", Value: "mild"},
 	}
@@ -407,7 +361,7 @@ func TestContentAttributeMapMarshalJSON(t *testing.T) {
 
 func TestContentAttributeMapUnmarshalJSON(t *testing.T) {
 	data := `{"violence-cartoon": "mild", "social-chat": "intense"}`
-	var result ContentAttributeMap
+	var result appstream.ContentAttributeMap
 	if err := json.Unmarshal([]byte(data), &result); err != nil {
 		t.Fatalf("Unmarshal failed: %v", err)
 	}
@@ -425,7 +379,7 @@ func TestContentAttributeMapUnmarshalJSON(t *testing.T) {
 }
 
 func TestLaunchableMarshalJSON(t *testing.T) {
-	input := Launchable{Type: "desktop-id", Value: "net.86box.86Box.desktop"}
+	input := appstream.Launchable{Type: "desktop-id", Value: "net.86box.86Box.desktop"}
 	data, err := json.Marshal(&input)
 	if err != nil {
 		t.Fatalf("Marshal failed: %v", err)
@@ -443,7 +397,7 @@ func TestLaunchableMarshalJSON(t *testing.T) {
 
 func TestLaunchableUnmarshalJSON(t *testing.T) {
 	data := `{"desktop-id": "org.firefox.desktop"}`
-	var result Launchable
+	var result appstream.Launchable
 	if err := json.Unmarshal([]byte(data), &result); err != nil {
 		t.Fatalf("Unmarshal failed: %v", err)
 	}
@@ -455,55 +409,14 @@ func TestLaunchableUnmarshalJSON(t *testing.T) {
 }
 
 func TestComponentJSONRoundtrip(t *testing.T) {
-	raw := `<component type="desktop">
-		<id>net.86box.86Box</id>
-		<metadata_license>CC0-1.0</metadata_license>
-		<project_license>GPL-2.0-or-later</project_license>
-		<name>86Box</name>
-		<name xml:lang="ru">86Box (рус)</name>
-		<summary>An emulator for classic IBM PC clones</summary>
-		<url type="homepage">https://86box.net</url>
-		<url type="bugtracker">https://bugs.86box.net</url>
-		<launchable type="desktop-id">net.86box.86Box.desktop</launchable>
-		<content_rating type="oars-1.0">
-			<content_attribute id="violence-cartoon">mild</content_attribute>
-		</content_rating>
-		<keywords>
-			<keyword>emulator</keyword>
-			<keyword>PC</keyword>
-		</keywords>
-		<categories>
-			<category>Emulator</category>
-		</categories>
-		<screenshots>
-			<screenshot type="default">
-				<caption>Main window</caption>
-				<caption xml:lang="ru">Главное окно</caption>
-				<image type="source" width="800" height="600">https://example.com/screen.png</image>
-			</screenshot>
-		</screenshots>
-		<pkgname>86box</pkgname>
-		<releases>
-			<release date="2025-01-15" version="5.3" type="stable">
-				<description><p>Bug fixes and improvements</p></description>
-				<url type="details">https://example.com/release</url>
-			</release>
-		</releases>
-		<icon type="cached" width="64" height="64">net.86box.86Box.png</icon>
-		<icon type="cached" width="128" height="128">net.86box.86Box.png</icon>
-	</component>`
-
-	var original Component
-	if err := xml.Unmarshal([]byte(raw), &original); err != nil {
-		t.Fatalf("xml.Unmarshal failed: %v", err)
-	}
+	original := readTestComponent(t, "86box.xml")
 
 	jsonData, err := json.Marshal(&original)
 	if err != nil {
 		t.Fatalf("json.Marshal failed: %v", err)
 	}
 
-	var restored Component
+	var restored appstream.CatalogComponent
 	if err := json.Unmarshal(jsonData, &restored); err != nil {
 		t.Fatalf("json.Unmarshal failed: %v", err)
 	}
@@ -557,21 +470,7 @@ func TestComponentJSONRoundtrip(t *testing.T) {
 }
 
 func TestLegacyFieldsFallback(t *testing.T) {
-	raw := `<component type="desktop">
-		<id>legacy.desktop</id>
-		<pkgname>legacy-app</pkgname>
-		<_name>Legacy Name</_name>
-		<_summary>Legacy Summary</_summary>
-		<licence>GPL-2.0</licence>
-		<metadata_licence>CC0-1.0</metadata_licence>
-		<updatecontact>dev@example.com</updatecontact>
-		<launch>legacy.desktop</launch>
-	</component>`
-
-	var comp Component
-	if err := xml.Unmarshal([]byte(raw), &comp); err != nil {
-		t.Fatalf("xml.Unmarshal failed: %v", err)
-	}
+	comp := readTestComponent(t, "legacy-fallback.xml")
 	sanitizeComponent(&comp)
 
 	if len(comp.Name) == 0 || comp.Name[0].Value != "Legacy Name" {
@@ -595,24 +494,7 @@ func TestLegacyFieldsFallback(t *testing.T) {
 }
 
 func TestLegacyFieldsNoOverride(t *testing.T) {
-	raw := `<component type="desktop">
-		<id>modern.desktop</id>
-		<pkgname>modern-app</pkgname>
-		<name>Modern Name</name>
-		<summary>Modern Summary</summary>
-		<project_license>MIT</project_license>
-		<metadata_license>CC0-1.0</metadata_license>
-		<update_contact>modern@example.com</update_contact>
-		<launchable type="desktop-id">modern.desktop</launchable>
-		<_name>Legacy Name</_name>
-		<licence>GPL-2.0</licence>
-		<updatecontact>legacy@example.com</updatecontact>
-	</component>`
-
-	var comp Component
-	if err := xml.Unmarshal([]byte(raw), &comp); err != nil {
-		t.Fatalf("xml.Unmarshal failed: %v", err)
-	}
+	comp := readTestComponent(t, "legacy-no-override.xml")
 	sanitizeComponent(&comp)
 
 	if comp.Name[0].Value != "Modern Name" {
@@ -630,13 +512,13 @@ func TestLegacyFieldsNoOverride(t *testing.T) {
 }
 
 func TestSanitizeComponent(t *testing.T) {
-	comp := Component{
-		Name: LocalizedMap{
+	comp := appstream.CatalogComponent{
+		Name: appstream.LocalizedMap{
 			{Lang: "", Value: "App"},
 			{Lang: "", Value: "App"},
 			{Lang: "ru", Value: "Приложение"},
 		},
-		Description: LocalizedMap{
+		Description: appstream.LocalizedMap{
 			{Lang: "", Value: "<p>A <b>bold</b> description with &amp; entities.</p>"},
 		},
 	}
@@ -654,17 +536,17 @@ func TestSanitizeComponent(t *testing.T) {
 func TestDedupTexts(t *testing.T) {
 	tests := []struct {
 		name     string
-		input    LocalizedMap
-		expected LocalizedMap
+		input    appstream.LocalizedMap
+		expected appstream.LocalizedMap
 	}{
 		{
 			name: "No duplicates",
-			input: LocalizedMap{
+			input: appstream.LocalizedMap{
 				{Lang: "en", Value: "Hello"},
 				{Lang: "ru", Value: "Привет"},
 				{Lang: "fr", Value: "Bonjour"},
 			},
-			expected: LocalizedMap{
+			expected: appstream.LocalizedMap{
 				{Lang: "en", Value: "Hello"},
 				{Lang: "ru", Value: "Привет"},
 				{Lang: "fr", Value: "Bonjour"},
@@ -672,24 +554,24 @@ func TestDedupTexts(t *testing.T) {
 		},
 		{
 			name: "Exact duplicates",
-			input: LocalizedMap{
+			input: appstream.LocalizedMap{
 				{Lang: "en", Value: "Hello"},
 				{Lang: "en", Value: "Hello"},
 				{Lang: "ru", Value: "Привет"},
 			},
-			expected: LocalizedMap{
+			expected: appstream.LocalizedMap{
 				{Lang: "en", Value: "Hello"},
 				{Lang: "ru", Value: "Привет"},
 			},
 		},
 		{
 			name: "Same value different language",
-			input: LocalizedMap{
+			input: appstream.LocalizedMap{
 				{Lang: "en", Value: "OK"},
 				{Lang: "fr", Value: "OK"},
 				{Lang: "de", Value: "OK"},
 			},
-			expected: LocalizedMap{
+			expected: appstream.LocalizedMap{
 				{Lang: "en", Value: "OK"},
 				{Lang: "fr", Value: "OK"},
 				{Lang: "de", Value: "OK"},
@@ -697,12 +579,12 @@ func TestDedupTexts(t *testing.T) {
 		},
 		{
 			name: "Same language different value",
-			input: LocalizedMap{
+			input: appstream.LocalizedMap{
 				{Lang: "en", Value: "Hello"},
 				{Lang: "en", Value: "Hi"},
 				{Lang: "en", Value: "Hey"},
 			},
-			expected: LocalizedMap{
+			expected: appstream.LocalizedMap{
 				{Lang: "en", Value: "Hello"},
 				{Lang: "en", Value: "Hi"},
 				{Lang: "en", Value: "Hey"},
@@ -710,45 +592,45 @@ func TestDedupTexts(t *testing.T) {
 		},
 		{
 			name: "Empty language",
-			input: LocalizedMap{
+			input: appstream.LocalizedMap{
 				{Lang: "", Value: "Default"},
 				{Lang: "en", Value: "English"},
 				{Lang: "", Value: "Default"},
 			},
-			expected: LocalizedMap{
+			expected: appstream.LocalizedMap{
 				{Lang: "", Value: "Default"},
 				{Lang: "en", Value: "English"},
 			},
 		},
 		{
 			name: "Empty value",
-			input: LocalizedMap{
+			input: appstream.LocalizedMap{
 				{Lang: "en", Value: ""},
 				{Lang: "ru", Value: "Text"},
 				{Lang: "en", Value: ""},
 			},
-			expected: LocalizedMap{
+			expected: appstream.LocalizedMap{
 				{Lang: "en", Value: ""},
 				{Lang: "ru", Value: "Text"},
 			},
 		},
 		{
 			name:     "Empty slice",
-			input:    LocalizedMap{},
-			expected: LocalizedMap{},
+			input:    appstream.LocalizedMap{},
+			expected: appstream.LocalizedMap{},
 		},
 		{
 			name: "Single element",
-			input: LocalizedMap{
+			input: appstream.LocalizedMap{
 				{Lang: "en", Value: "Single"},
 			},
-			expected: LocalizedMap{
+			expected: appstream.LocalizedMap{
 				{Lang: "en", Value: "Single"},
 			},
 		},
 		{
 			name: "Complex duplicates pattern",
-			input: LocalizedMap{
+			input: appstream.LocalizedMap{
 				{Lang: "en", Value: "App"},
 				{Lang: "ru", Value: "Приложение"},
 				{Lang: "en", Value: "App"},
@@ -757,7 +639,7 @@ func TestDedupTexts(t *testing.T) {
 				{Lang: "en", Value: "Application"},
 				{Lang: "fr", Value: "Application"},
 			},
-			expected: LocalizedMap{
+			expected: appstream.LocalizedMap{
 				{Lang: "en", Value: "App"},
 				{Lang: "ru", Value: "Приложение"},
 				{Lang: "fr", Value: "Application"},
@@ -766,13 +648,13 @@ func TestDedupTexts(t *testing.T) {
 		},
 		{
 			name: "Regional language codes",
-			input: LocalizedMap{
+			input: appstream.LocalizedMap{
 				{Lang: "en_US", Value: "Color"},
 				{Lang: "en_GB", Value: "Colour"},
 				{Lang: "en_US", Value: "Color"},
 				{Lang: "pt_BR", Value: "Português brasileiro"},
 			},
-			expected: LocalizedMap{
+			expected: appstream.LocalizedMap{
 				{Lang: "en_US", Value: "Color"},
 				{Lang: "en_GB", Value: "Colour"},
 				{Lang: "pt_BR", Value: "Português brasileiro"},
@@ -816,7 +698,7 @@ func TestDedupTexts(t *testing.T) {
 }
 
 func TestDedupTextsOrder(t *testing.T) {
-	input := LocalizedMap{
+	input := appstream.LocalizedMap{
 		{Lang: "en", Value: "First"},
 		{Lang: "ru", Value: "Второй"},
 		{Lang: "en", Value: "First"},
@@ -826,7 +708,7 @@ func TestDedupTextsOrder(t *testing.T) {
 
 	result := dedupTexts(input)
 
-	expected := LocalizedMap{
+	expected := appstream.LocalizedMap{
 		{Lang: "en", Value: "First"},
 		{Lang: "ru", Value: "Второй"},
 		{Lang: "fr", Value: "Troisième"},
@@ -838,9 +720,9 @@ func TestDedupTextsOrder(t *testing.T) {
 }
 
 func TestDedupTextsPerformance(t *testing.T) {
-	large := make(LocalizedMap, 1000)
+	large := make(appstream.LocalizedMap, 1000)
 	for i := 0; i < 1000; i++ {
-		large[i] = LocalizedText{
+		large[i] = appstream.LocalizedText{
 			Lang:  "en",
 			Value: "Text",
 		}
@@ -858,15 +740,15 @@ func TestDedupTextsPerformance(t *testing.T) {
 }
 
 func TestComponentSliceJSONRoundtrip(t *testing.T) {
-	components := []Component{
+	components := []appstream.CatalogComponent{
 		{
 			Type:    "desktop-application",
 			ID:      "org.gnome.Evince",
 			PkgName: "evince",
-			Name:    LocalizedMap{{Lang: "", Value: "Document Viewer"}},
-			Summary: LocalizedMap{{Lang: "", Value: "View documents"}},
-			Urls:    URLMap{{Type: "homepage", Value: "https://wiki.gnome.org/Apps/Evince"}},
-			Launchable: &Launchable{
+			Name:    appstream.LocalizedMap{{Lang: "", Value: "Document Viewer"}},
+			Summary: appstream.LocalizedMap{{Lang: "", Value: "View documents"}},
+			Urls:    appstream.URLMap{{Type: "homepage", Value: "https://wiki.gnome.org/Apps/Evince"}},
+			Launchable: &appstream.Launchable{
 				Type:  "desktop-id",
 				Value: "org.gnome.Evince.desktop",
 			},
@@ -875,13 +757,13 @@ func TestComponentSliceJSONRoundtrip(t *testing.T) {
 			Type:    "addon",
 			ID:      "evince-comicsdocument",
 			PkgName: "evince",
-			Name:    LocalizedMap{{Lang: "", Value: "Comic Books"}, {Lang: "ru", Value: "Книги комиксов"}},
+			Name:    appstream.LocalizedMap{{Lang: "", Value: "Comic Books"}, {Lang: "ru", Value: "Книги комиксов"}},
 		},
 		{
 			Type:    "addon",
 			ID:      "evince-pdfdocument",
 			PkgName: "evince",
-			Name:    LocalizedMap{{Lang: "", Value: "PDF Documents"}},
+			Name:    appstream.LocalizedMap{{Lang: "", Value: "PDF Documents"}},
 		},
 	}
 
@@ -890,7 +772,7 @@ func TestComponentSliceJSONRoundtrip(t *testing.T) {
 		t.Fatalf("json.Marshal failed: %v", err)
 	}
 
-	var restored []Component
+	var restored []appstream.CatalogComponent
 	if err := json.Unmarshal(data, &restored); err != nil {
 		t.Fatalf("json.Unmarshal failed: %v", err)
 	}
@@ -925,7 +807,7 @@ func TestComponentSliceJSONRoundtrip(t *testing.T) {
 }
 
 func TestComponentSliceJSONEmpty(t *testing.T) {
-	var empty []Component
+	var empty []appstream.CatalogComponent
 	data, err := json.Marshal(empty)
 	if err != nil {
 		t.Fatalf("json.Marshal failed: %v", err)
@@ -934,7 +816,7 @@ func TestComponentSliceJSONEmpty(t *testing.T) {
 		t.Errorf("expected null, got %s", data)
 	}
 
-	emptySlice := []Component{}
+	emptySlice := []appstream.CatalogComponent{}
 	data, err = json.Marshal(emptySlice)
 	if err != nil {
 		t.Fatalf("json.Marshal failed: %v", err)
@@ -943,7 +825,7 @@ func TestComponentSliceJSONEmpty(t *testing.T) {
 		t.Errorf("expected [], got %s", data)
 	}
 
-	var restored []Component
+	var restored []appstream.CatalogComponent
 	if err := json.Unmarshal([]byte("[]"), &restored); err != nil {
 		t.Fatalf("json.Unmarshal [] failed: %v", err)
 	}
@@ -960,26 +842,26 @@ func TestComponentSliceJSONEmpty(t *testing.T) {
 }
 
 func TestComponentSliceMultipleDesktopApps(t *testing.T) {
-	components := []Component{
+	components := []appstream.CatalogComponent{
 		{
 			Type:       "desktop",
 			ID:         "dribble-Frodo.desktop",
 			PkgName:    "Frodo",
-			Name:       LocalizedMap{{Lang: "", Value: "Frodo"}},
+			Name:       appstream.LocalizedMap{{Lang: "", Value: "Frodo"}},
 			Categories: []string{"Game", "Emulator"},
 		},
 		{
 			Type:       "desktop",
 			ID:         "dribble-FrodoPC.desktop",
 			PkgName:    "Frodo",
-			Name:       LocalizedMap{{Lang: "", Value: "FrodoPC"}},
+			Name:       appstream.LocalizedMap{{Lang: "", Value: "FrodoPC"}},
 			Categories: []string{"Game", "Emulator"},
 		},
 		{
 			Type:       "desktop",
 			ID:         "dribble-FrodoSC.desktop",
 			PkgName:    "Frodo",
-			Name:       LocalizedMap{{Lang: "", Value: "FrodoSC"}},
+			Name:       appstream.LocalizedMap{{Lang: "", Value: "FrodoSC"}},
 			Categories: []string{"Game", "Emulator"},
 		},
 	}
@@ -989,7 +871,7 @@ func TestComponentSliceMultipleDesktopApps(t *testing.T) {
 		t.Fatalf("json.Marshal failed: %v", err)
 	}
 
-	var restored []Component
+	var restored []appstream.CatalogComponent
 	if err := json.Unmarshal(data, &restored); err != nil {
 		t.Fatalf("json.Unmarshal failed: %v", err)
 	}

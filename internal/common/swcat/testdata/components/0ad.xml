@@ -1,0 +1,25 @@
+<component type="desktop">
+	<id>0ad.desktop</id>
+	<metadata_license>CC0-1.0</metadata_license>
+	<name>0 A.D.</name>
+	<summary>A real-time strategy game of ancient warfare</summary>
+	<summary xml:lang="de">Ein Echtzeitstrategiespiel</summary>
+	<summary xml:lang="ru">Игра в жанре исторической стратегии в реальном времени</summary>
+	<url type="homepage">https://play0ad.com/</url>
+	<description>
+		<p>0 A.D. is a free software, cross-platform RTS game.</p>
+	</description>
+	<keywords>
+		<keyword>RTS</keyword>
+		<keyword>History</keyword>
+		<keyword>Warfare</keyword>
+	</keywords>
+	<categories>
+		<category>Game</category>
+		<category>StrategyGame</category>
+	</categories>
+	<pkgname>0ad</pkgname>
+	<releases>
+		<release date="2024-10-15" version="0.27.1" type="stable"/>
+	</releases>
+</component>
