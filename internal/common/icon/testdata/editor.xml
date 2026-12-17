@@ -1,7 +1,0 @@
-<components>
-	<component>
-		<pkgname>editor</pkgname>
-		<icon type="stock">editor</icon>
-		<icon type="cached" width="64" height="64">editor.png</icon>
-	</component>
-</components>

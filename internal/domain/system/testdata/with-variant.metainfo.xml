@@ -1,9 +1,0 @@
-<component type="operating-system">
-  <id>org.example.OS</id>
-  <x-variants>
-    <variant>
-      <image>example.org/os:stable</image>
-      <name xml:lang="ru">ОС</name>
-    </variant>
-  </x-variants>
-</component>
