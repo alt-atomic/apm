@@ -19,21 +19,21 @@
 
 public sealed class Apm.ModelsRepoSimulateResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    [Description (nick = "willAdd")]
-    public GenericArray<ModelsRepoInfo> will_add { get; set; default = new GenericArray<ModelsRepoInfo> (); }
+	[Description (nick = "willAdd")]
+	public GenericArray<ModelsRepoInfo> will_add { get; set; default = new GenericArray<ModelsRepoInfo> (); }
 
-    [Description (nick = "willRemove")]
-    public GenericArray<ModelsRepoInfo> will_remove { get; set; default = new GenericArray<ModelsRepoInfo> (); }
+	[Description (nick = "willRemove")]
+	public GenericArray<ModelsRepoInfo> will_remove { get; set; default = new GenericArray<ModelsRepoInfo> (); }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "will-add") {
-            return Deser.create_codec_for_array<ModelsRepoInfo> ();
-        }
-        if (property.name == "will-remove") {
-            return Deser.create_codec_for_array<ModelsRepoInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "will-add") {
+			return Deser.create_codec_for_array<ModelsRepoInfo> ();
+		}
+		if (property.name == "will-remove") {
+			return Deser.create_codec_for_array<ModelsRepoInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

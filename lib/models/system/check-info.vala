@@ -19,51 +19,51 @@
 
 public sealed class Apm.ModelsOperationInfo : ModelsDataObject {
 
-    [Description (nick = "extraInstalled")]
-    public string[] extra_installed { get; set; }
+	[Description (nick = "extraInstalled")]
+	public string[] extra_installed { get; set; }
 
-    [Description (nick = "upgradedPackages")]
-    public string[] upgraded_packages { get; set; }
+	[Description (nick = "upgradedPackages")]
+	public string[] upgraded_packages { get; set; }
 
-    [Description (nick = "newInstalledPackages")]
-    public string[] new_installed_packages { get; set; }
+	[Description (nick = "newInstalledPackages")]
+	public string[] new_installed_packages { get; set; }
 
-    [Description (nick = "removedPackages")]
-    public string[] removed_packages { get; set; }
+	[Description (nick = "removedPackages")]
+	public string[] removed_packages { get; set; }
 
-    [Description (nick = "keptBackPackages")]
-    public string[] kept_back_packages { get; set; }
+	[Description (nick = "keptBackPackages")]
+	public string[] kept_back_packages { get; set; }
 
-    [Description (nick = "upgradedCount")]
-    public int upgraded_count { get; set; }
+	[Description (nick = "upgradedCount")]
+	public int upgraded_count { get; set; }
 
-    [Description (nick = "newInstalledCount")]
-    public int new_installed_count { get; set; }
+	[Description (nick = "newInstalledCount")]
+	public int new_installed_count { get; set; }
 
-    [Description (nick = "removedCount")]
-    public int removed_count { get; set; }
+	[Description (nick = "removedCount")]
+	public int removed_count { get; set; }
 
-    [Description (nick = "keptBackCount")]
-    public int kept_back_count { get; set; }
+	[Description (nick = "keptBackCount")]
+	public int kept_back_count { get; set; }
 
-    [Description (nick = "notUpgradedCount")]
-    public int not_upgraded_count { get; set; }
+	[Description (nick = "notUpgradedCount")]
+	public int not_upgraded_count { get; set; }
 
-    [Description (nick = "downloadSize")]
-    public uint64 download_size { get; set; }
+	[Description (nick = "downloadSize")]
+	public uint64 download_size { get; set; }
 
-    [Description (nick = "installSize")]
-    public int64 install_size { get; set; }
+	[Description (nick = "installSize")]
+	public int64 install_size { get; set; }
 
-    [Description (nick = "essentialPackages")]
-    public GenericArray<ModelsCheckEssentialPackageInfo> essential_packages {
-        get; set; default = new GenericArray<ModelsCheckEssentialPackageInfo> ();
-    }
+	[Description (nick = "essentialPackages")]
+	public GenericArray<ModelsCheckEssentialPackageInfo> essential_packages {
+		get; set; default = new GenericArray<ModelsCheckEssentialPackageInfo> ();
+	}
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "essential-packages") {
-            return Deser.create_codec_for_array<ModelsCheckEssentialPackageInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "essential-packages") {
+			return Deser.create_codec_for_array<ModelsCheckEssentialPackageInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

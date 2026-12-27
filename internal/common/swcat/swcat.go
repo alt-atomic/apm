@@ -25,10 +25,13 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"altlinux.space/alt-atomic/apm/internal/common/app"
 	"altlinux.space/alt-atomic/apm/internal/common/reply"
+
+	"go.alt-gnome.ru/x/appstream"
 )
 
 type Service struct {
@@ -40,7 +43,7 @@ func NewSwCatService(path string, reporter *reply.Reporter) *Service {
 	return &Service{path: path, reporter: reporter}
 }
 
-func (s *Service) Load(ctx context.Context) (map[string][]Component, error) {
+func (s *Service) Load(ctx context.Context) (map[string][]appstream.CatalogComponent, error) {
 	s.reporter.CreateEventNotification(ctx, reply.StateBefore, reply.WithEventName(reply.EventSystemUpdateApplications))
 	defer s.reporter.CreateEventNotification(ctx, reply.StateAfter, reply.WithEventName(reply.EventSystemUpdateApplications))
 	files, err := os.ReadDir(s.path)
@@ -48,10 +51,10 @@ func (s *Service) Load(ctx context.Context) (map[string][]Component, error) {
 		return nil, fmt.Errorf(app.T_("Cannot read dir %s: %w"), s.path, err)
 	}
 
-	pkgMap := make(map[string][]Component)
+	pkgMap := make(map[string][]appstream.CatalogComponent)
 
 	for _, f := range files {
-		if f.IsDir() || !(strings.HasSuffix(f.Name(), ".xml") || strings.HasSuffix(f.Name(), ".xml.gz")) {
+		if f.IsDir() || (!strings.HasSuffix(f.Name(), ".xml") && !strings.HasSuffix(f.Name(), ".xml.gz")) {
 			continue
 		}
 
@@ -66,7 +69,7 @@ func (s *Service) Load(ctx context.Context) (map[string][]Component, error) {
 			}
 		}
 
-		var cat SWCatalog
+		var cat appstream.Catalog
 		if err = xml.Unmarshal(data, &cat); err != nil {
 			return nil, fmt.Errorf(app.T_("Parse %s failed: %w"), full, err)
 		}
@@ -83,16 +86,20 @@ func (s *Service) Load(ctx context.Context) (map[string][]Component, error) {
 	return pkgMap, nil
 }
 
-func sanitizeComponent(c *Component) {
+func sanitizeComponent(c *appstream.CatalogComponent) {
 	c.Name = dedupTexts(c.Name)
 	c.Summary = dedupTexts(c.Summary)
 	c.Description = dedupTexts(c.Description)
 	c.DeveloperName = dedupTexts(c.DeveloperName)
 
+	c.Bundles = slices.DeleteFunc(c.Bundles, func(b appstream.Bundle) bool {
+		return strings.TrimSpace(b.Value) == ""
+	})
+
 	applyLegacyFields(c)
 }
 
-func applyLegacyFields(c *Component) {
+func applyLegacyFields(c *appstream.CatalogComponent) {
 	if c.UpdateContact == "" {
 		if c.LegacyUpdateContact != "" {
 			c.UpdateContact = c.LegacyUpdateContact
@@ -115,19 +122,19 @@ func applyLegacyFields(c *Component) {
 		}
 	}
 	if len(c.Name) == 0 && c.LegacyName != "" {
-		c.Name = LocalizedMap{{Value: c.LegacyName}}
+		c.Name = appstream.LocalizedMap{{Value: c.LegacyName}}
 	}
 	if len(c.Summary) == 0 && c.LegacySummary != "" {
-		c.Summary = LocalizedMap{{Value: c.LegacySummary}}
+		c.Summary = appstream.LocalizedMap{{Value: c.LegacySummary}}
 	}
 	if c.Launchable == nil && c.LegacyLaunch != nil {
 		c.Launchable = c.LegacyLaunch
 	}
 }
 
-func dedupTexts(src LocalizedMap) LocalizedMap {
+func dedupTexts(src appstream.LocalizedMap) appstream.LocalizedMap {
 	seen := make(map[string]struct{}, len(src))
-	out := make(LocalizedMap, 0, len(src))
+	out := make(appstream.LocalizedMap, 0, len(src))
 	for _, t := range src {
 		key := t.Lang + "\x00" + t.Value
 		if _, ok := seen[key]; ok {

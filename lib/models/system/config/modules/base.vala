@@ -19,59 +19,59 @@
 
 public class Apm.ModelsConfigModule : ModelsDataObject {
 
-    public string name { get; set; }
+	public string name { get; set; }
 
-    [Description (nick = "type")]
-    public string type_ { get; set; }
+	[Description (nick = "type")]
+	public string type_ { get; set; }
 
-    public string id { get; set; }
+	public string id { get; set; }
 
-    public HashTable<string, string> env { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
+	public HashTable<string, string> env { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
 
-    public string @if { get; set; }
+	public string @if { get; set; }
 
-    public HashTable<string, string> output { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
+	public HashTable<string, string> output { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
 
-    internal static Deser.Codec<ModelsConfigModule> create_codec () throws Deser.Error {
-        return new Deser.ObjectCodec<ModelsConfigModule> (
-            new Deser.ObjectCodecOptions ().with_resolver (resolve_type)
-        );
-    }
+	internal static Deser.Codec<ModelsConfigModule> create_codec () throws Deser.Error {
+		return new Deser.ObjectCodec<ModelsConfigModule> (
+			new Deser.ObjectCodecOptions ().with_resolver (resolve_type)
+		);
+	}
 
-    static Type resolve_type (
-        Type declared_type,
-        Deser.ValueView node,
-        Deser.DecodeContext context
-    ) throws Deser.Error {
-        if (node.kind != Deser.ValueKind.MAP) {
-            throw new Deser.Error.TYPE_MISMATCH ("%s: expected config module", context.path ());
-        }
-        var cursor = node.open_map ();
-        string key;
-        Deser.ValueView value;
-        while (cursor.next (out key, out value)) {
-            if (key != "type") {
-                continue;
-            }
-            switch (value.get_text ()) {
-                case "branding": return typeof (ModelsConfigModuleBranding);
-                case "git": return typeof (ModelsConfigModuleGit);
-                case "kernel": return typeof (ModelsConfigModuleKernel);
-                case "packages": return typeof (ModelsConfigModulePackages);
-                case "repos": return typeof (ModelsConfigModuleRepos);
-                default: return typeof (ModelsUnknownConfigModule);
-            }
-        }
-        return typeof (ModelsConfigModule);
-    }
+	static Type resolve_type (
+		Type declared_type,
+		Deser.ValueView node,
+		Deser.DecodeContext context
+	) throws Deser.Error {
+		if (node.kind != Deser.ValueKind.MAP) {
+			throw new Deser.Error.TYPE_MISMATCH ("%s: expected config module", context.path ());
+		}
+		var cursor = node.open_map ();
+		string key;
+		Deser.ValueView value;
+		while (cursor.next (out key, out value)) {
+			if (key != "type") {
+				continue;
+			}
+			switch (value.get_text ()) {
+				case "branding": return typeof (ModelsConfigModuleBranding);
+				case "git": return typeof (ModelsConfigModuleGit);
+				case "kernel": return typeof (ModelsConfigModuleKernel);
+				case "packages": return typeof (ModelsConfigModulePackages);
+				case "repos": return typeof (ModelsConfigModuleRepos);
+				default: return typeof (ModelsUnknownConfigModule);
+			}
+		}
+		return typeof (ModelsConfigModule);
+	}
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "env") {
-            return Deser.create_codec_for_map<string> ();
-        }
-        if (property.name == "output") {
-            return Deser.create_codec_for_map<string> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "env") {
+			return Deser.create_codec_for_map<string> ();
+		}
+		if (property.name == "output") {
+			return Deser.create_codec_for_map<string> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

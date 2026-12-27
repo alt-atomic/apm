@@ -24,39 +24,49 @@
  */
 public sealed class Apm.Applications : Module {
 
-    internal Applications (Transport transport) {
-        base (transport, "Applications");
-    }
+	internal Applications (Transport transport) {
+		base (transport, "Applications");
+	}
 
-    public async ModelsApplicationUpdateResponse update (
-        Cancellable? cancellable = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        return yield run<ModelsApplicationUpdateResponse> ("Update", null, cancellable, progress);
-    }
+	/** Return standalone XML, or an empty string when the OS component is missing. */
+	public async string get_os_metainfo (string id = "") throws GLib.Error {
+		return yield transport.request (iface, "GetOSMetainfo", new Variant ("(s)", id));
+	}
 
-    public async ModelsApplicationInfoResponse info (string name) throws GLib.Error {
-        return yield request<ModelsApplicationInfoResponse> ("Info", new Variant ("(s)", name));
-    }
+	/** Read declared variants, including all translations, from an OS component. */
+	public async GenericArray<ModelsConfigModuleBranding.Variant> parse_os_variants (string xml) throws GLib.Error {
+		return yield request_array<ModelsConfigModuleBranding.Variant> ("ParseOSVariants", new Variant ("(s)", xml));
+	}
 
-    public async ModelsApplicationListResponse list (
-        ModelsListRequest? request = null
-    ) throws GLib.Error {
-        var request_json = yield Codec.encode (request);
-        return yield this.request<ModelsApplicationListResponse> ("List", new Variant ("(s)", request_json));
-    }
+	public async ModelsApplicationUpdateResponse update (
+		Cancellable? cancellable = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		return yield run<ModelsApplicationUpdateResponse> ("Update", null, cancellable, progress);
+	}
 
-    public async string[] categories () throws GLib.Error {
-        var reply = yield transport.call (
-            Transport.PREFIX + iface,
-            "Categories",
-            null,
-            "(as)"
-        );
-        return reply.get_child_value (0).dup_strv ();
-    }
+	public async ModelsApplicationInfoResponse info (string name) throws GLib.Error {
+		return yield request<ModelsApplicationInfoResponse> ("Info", new Variant ("(s)", name));
+	}
 
-    public async GenericArray<ModelsFilterFieldsInfo> filter_fields () throws GLib.Error {
-        return yield request_array<ModelsFilterFieldsInfo> ("FilterFields", null);
-    }
+	public async ModelsApplicationListResponse list (
+		ModelsListRequest? request = null
+	) throws GLib.Error {
+		var request_json = yield Codec.encode (request);
+		return yield this.request<ModelsApplicationListResponse> ("List", new Variant ("(s)", request_json));
+	}
+
+	public async string[] categories () throws GLib.Error {
+		var reply = yield transport.call (
+			Transport.PREFIX + iface,
+			"Categories",
+			null,
+			"(as)"
+		);
+		return reply.get_child_value (0).dup_strv ();
+	}
+
+	public async GenericArray<ModelsFilterFieldsInfo> filter_fields () throws GLib.Error {
+		return yield request_array<ModelsFilterFieldsInfo> ("FilterFields", null);
+	}
 }

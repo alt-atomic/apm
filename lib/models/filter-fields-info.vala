@@ -19,22 +19,22 @@
 
 public sealed class Apm.ModelsFilterFieldsInfo : ModelsDataObject {
 
-    public string name { get; set; }
+	public string name { get; set; }
 
-    [Description (nick = "defaultOp")]
-    public string default_op { get; set; }
+	[Description (nick = "defaultOp")]
+	public string default_op { get; set; }
 
-    [Description (nick = "allowedOps")]
-    public string[] allowed_ops { get; set; }
+	[Description (nick = "allowedOps")]
+	public string[] allowed_ops { get; set; }
 
-    public HashTable<string, Deser.DynamicValue> extra { get; set; default = new HashTable<string, Deser.DynamicValue> (str_hash, str_equal); }
+	public HashTable<string, Deser.DynamicValue> extra { get; set; default = new HashTable<string, Deser.DynamicValue> (str_hash, str_equal); }
 
-    public bool sortable { get; set; }
+	public bool sortable { get; set; }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "extra") {
-            return new Deser.HashTableCodec<Deser.DynamicValue> (new Deser.DynamicValueCodec ());
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "extra") {
+			return new Deser.HashTableCodec<Deser.DynamicValue> (new Deser.DynamicValueCodec ());
+		}
+		return base.get_property_codec (property);
+	}
 }

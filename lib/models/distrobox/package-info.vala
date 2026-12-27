@@ -19,14 +19,14 @@
 
 public sealed class Apm.ModelsDistroboxPackageInfo : ModelsDataObject {
 
-    public ModelsDistroboxPackage package { get; set; }
+	public ModelsDistroboxPackage package { get; set; }
 
-    [Description (nick = "desktopPaths")]
-    public string[] desktop_paths { get; set; }
+	[Description (nick = "desktopPaths")]
+	public string[] desktop_paths { get; set; }
 
-    [Description (nick = "consolePaths")]
-    public string[] console_paths { get; set; }
+	[Description (nick = "consolePaths")]
+	public string[] console_paths { get; set; }
 
-    [Description (nick = "isConsole")]
-    public bool is_console { get; set; }
+	[Description (nick = "isConsole")]
+	public bool is_console { get; set; }
 }

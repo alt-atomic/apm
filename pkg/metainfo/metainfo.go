@@ -29,9 +29,9 @@ type Developer struct {
 }
 
 type VariantCondition struct {
-	Type  string `yaml:"type" json:"type"`
-	Op    string `yaml:"op,omitempty" json:"op,omitempty"`
-	Value string `yaml:"value" json:"value"`
+	Type  string `xml:"type,attr" yaml:"type" json:"type"`
+	Op    string `xml:"op,attr,omitempty" yaml:"op,omitempty" json:"op,omitempty"`
+	Value string `xml:",chardata" yaml:"value" json:"value"`
 }
 
 type Variant struct {
@@ -68,7 +68,7 @@ func ReverseDNS(home, suffix string) string {
 }
 
 type xmlText struct {
-	Lang string `xml:"xml:lang,attr,omitempty"`
+	Lang string `xml:"http://www.w3.org/XML/1998/namespace lang,attr,omitempty"`
 	Text string `xml:",chardata"`
 }
 
@@ -76,14 +76,8 @@ type xmlDescription struct {
 	Markup string `xml:",innerxml"`
 }
 
-type xmlVariantCondition struct {
-	Type  string `xml:"type,attr"`
-	Op    string `xml:"op,attr,omitempty"`
-	Value string `xml:",chardata"`
-}
-
 type xmlVariantConditions struct {
-	Items []xmlVariantCondition `xml:"condition"`
+	Items []VariantCondition `xml:"condition"`
 }
 
 type xmlVariant struct {
@@ -92,6 +86,20 @@ type xmlVariant struct {
 	Name        []xmlText             `xml:"name"`
 	Summary     []xmlText             `xml:"summary"`
 	Description *xmlDescription       `xml:"description"`
+}
+
+type xmlVariants struct {
+	Items []xmlVariant `xml:"variant"`
+}
+
+type xmlURL struct {
+	Type string `xml:"type,attr"`
+	URL  string `xml:",chardata"`
+}
+
+type xmlDeveloper struct {
+	ID   string `xml:"id,attr,omitempty"`
+	Name string `xml:"name"`
 }
 
 type xmlRelease struct {
@@ -108,19 +116,11 @@ type xmlComponent struct {
 	Name        []xmlText       `xml:"name"`
 	Summary     []xmlText       `xml:"summary"`
 	Description *xmlDescription `xml:"description"`
-	Variants    *struct {
-		Items []xmlVariant `xml:"variant"`
-	} `xml:"x-variants,omitempty"`
-	Homepage *struct {
-		Type string `xml:"type,attr"`
-		URL  string `xml:",chardata"`
-	} `xml:"url,omitempty"`
-	License   string `xml:"metadata_license"`
-	Developer *struct {
-		ID   string `xml:"id,attr,omitempty"`
-		Name string `xml:"name"`
-	} `xml:"developer,omitempty"`
-	Releases []xmlRelease `xml:"releases>release"`
+	Variants    *xmlVariants    `xml:"x-variants,omitempty"`
+	Homepage    *xmlURL         `xml:"url,omitempty"`
+	License     string          `xml:"metadata_license"`
+	Developer   *xmlDeveloper   `xml:"developer,omitempty"`
+	Releases    []xmlRelease    `xml:"releases>release"`
 }
 
 func localizedTexts(values map[string]string) []xmlText {
@@ -195,16 +195,10 @@ func RenderOperatingSystem(component OperatingSystem) ([]byte, error) {
 		return nil, err
 	}
 	if home := component.Homepage; home != "" {
-		doc.Homepage = &struct {
-			Type string `xml:"type,attr"`
-			URL  string `xml:",chardata"`
-		}{"homepage", home}
+		doc.Homepage = &xmlURL{Type: "homepage", URL: home}
 	}
 	if developer := component.Developer; developer != nil {
-		doc.Developer = &struct {
-			ID   string `xml:"id,attr,omitempty"`
-			Name string `xml:"name"`
-		}{developer.ID, developer.Name}
+		doc.Developer = &xmlDeveloper{ID: developer.ID, Name: developer.Name}
 	}
 	for _, variant := range component.Variants {
 		description, err := descriptions(variant.Description)
@@ -212,22 +206,15 @@ func RenderOperatingSystem(component OperatingSystem) ([]byte, error) {
 			return nil, err
 		}
 		if doc.Variants == nil {
-			doc.Variants = &struct {
-				Items []xmlVariant `xml:"variant"`
-			}{}
+			doc.Variants = &xmlVariants{}
 		}
 		var conditions *xmlVariantConditions
 		if len(variant.Conditions) > 0 {
-			conditions = &xmlVariantConditions{}
+			conditions = &xmlVariantConditions{Items: variant.Conditions}
 			for i, condition := range variant.Conditions {
 				if strings.TrimSpace(condition.Type) == "" || strings.TrimSpace(condition.Value) == "" {
 					return nil, fmt.Errorf("invalid condition %d for variant %q: type and value are required", i, variant.Image)
 				}
-				conditions.Items = append(conditions.Items, xmlVariantCondition{
-					Type:  condition.Type,
-					Op:    condition.Op,
-					Value: condition.Value,
-				})
 			}
 		}
 		doc.Variants.Items = append(doc.Variants.Items, xmlVariant{

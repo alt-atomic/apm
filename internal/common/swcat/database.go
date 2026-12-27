@@ -28,6 +28,7 @@ import (
 	"altlinux.space/alt-atomic/apm/internal/common/filter"
 	"altlinux.space/alt-atomic/apm/internal/common/reply"
 
+	"go.alt-gnome.ru/x/appstream"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -38,9 +39,9 @@ const AppStreamPrefix = "app."
 
 // DBAppStream модель для таблицы host_appstream_components.
 type DBAppStream struct {
-	ID         uint        `gorm:"primaryKey;autoIncrement" json:"id"`
-	PkgName    string      `gorm:"column:pkgname;index;not null" json:"pkgname"`
-	Components []Component `gorm:"column:components;serializer:json;type:TEXT" json:"components"`
+	ID         uint                         `gorm:"primaryKey;autoIncrement" json:"id"`
+	PkgName    string                       `gorm:"column:pkgname;index;not null" json:"pkgname"`
+	Components []appstream.CatalogComponent `gorm:"column:components;serializer:json;type:TEXT" json:"components"`
 }
 
 func (DBAppStream) TableName() string { return "host_appstream_components" }
@@ -88,7 +89,7 @@ func (s *DBService) db() (*gorm.DB, error) {
 }
 
 // SaveComponentsToDB полностью перезаписывает таблицу AppStream компонентов.
-func (s *DBService) SaveComponentsToDB(ctx context.Context, pkgMap map[string][]Component) error {
+func (s *DBService) SaveComponentsToDB(ctx context.Context, pkgMap map[string][]appstream.CatalogComponent) error {
 	s.reporter.CreateEventNotification(ctx, reply.StateBefore, reply.WithEventName(reply.EventApplicationSaveToDB))
 	defer s.reporter.CreateEventNotification(ctx, reply.StateAfter, reply.WithEventName(reply.EventApplicationSaveToDB))
 
@@ -125,7 +126,7 @@ func (s *DBService) SaveComponentsToDB(ctx context.Context, pkgMap map[string][]
 }
 
 // GetByPkgName возвращает компоненты AppStream для одного пакета.
-func (s *DBService) GetByPkgName(ctx context.Context, name string) ([]Component, error) {
+func (s *DBService) GetByPkgName(ctx context.Context, name string) ([]appstream.CatalogComponent, error) {
 	db, err := s.db()
 	if err != nil {
 		return nil, err
@@ -138,8 +139,8 @@ func (s *DBService) GetByPkgName(ctx context.Context, name string) ([]Component,
 	return row.Components, nil
 }
 
-// GetByPkgNames возвращает map[pkgName][]Component для списка имён пакетов.
-func (s *DBService) GetByPkgNames(ctx context.Context, names []string) (map[string][]Component, error) {
+// GetByPkgNames возвращает компоненты AppStream, сгруппированные по именам пакетов.
+func (s *DBService) GetByPkgNames(ctx context.Context, names []string) (map[string][]appstream.CatalogComponent, error) {
 	if len(names) == 0 {
 		return nil, nil
 	}
@@ -149,7 +150,7 @@ func (s *DBService) GetByPkgNames(ctx context.Context, names []string) (map[stri
 		return nil, err
 	}
 
-	result := make(map[string][]Component, len(names))
+	result := make(map[string][]appstream.CatalogComponent, len(names))
 	const chunkSize = 500
 
 	for i := 0; i < len(names); i += chunkSize {

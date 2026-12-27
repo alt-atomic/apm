@@ -19,7 +19,7 @@
 
 public sealed class Apm.ModelsApplicationLanguageInfo : ModelsDataObject {
 
-    public int percentage { get; set; }
+	public int percentage { get; set; }
 
-    public string lang { get; set; }
+	public string lang { get; set; }
 }

@@ -19,11 +19,11 @@
 
 public sealed class Apm.ModelsKernelModuleInfo : ModelsDataObject {
 
-    public string name { get; set; }
+	public string name { get; set; }
 
-    [Description (nick = "isInstalled")]
-    public bool is_installed { get; set; }
+	[Description (nick = "isInstalled")]
+	public bool is_installed { get; set; }
 
-    [Description (nick = "packageName")]
-    public string package_name { get; set; }
+	[Description (nick = "packageName")]
+	public string package_name { get; set; }
 }

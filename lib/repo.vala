@@ -25,68 +25,68 @@
  */
 public sealed class Apm.Repo : Module {
 
-    internal Repo (Transport transport) {
-        base (transport, "Repo");
-    }
+	internal Repo (Transport transport) {
+		base (transport, "Repo");
+	}
 
-    public async ModelsRepoListResponse list (bool all) throws GLib.Error {
-        return yield request<ModelsRepoListResponse> ("List", new Variant ("(b)", all));
-    }
+	public async ModelsRepoListResponse list (bool all) throws GLib.Error {
+		return yield request<ModelsRepoListResponse> ("List", new Variant ("(b)", all));
+	}
 
-    public async string[] branches () throws GLib.Error {
-        var reply = yield transport.call (Transport.PREFIX + iface, "Branches", null, "(as)");
-        return reply.get_child_value (0).dup_strv ();
-    }
+	public async string[] branches () throws GLib.Error {
+		var reply = yield transport.call (Transport.PREFIX + iface, "Branches", null, "(as)");
+		return reply.get_child_value (0).dup_strv ();
+	}
 
-    public async ModelsTaskPackagesResponse task_packages (
-        string task,
-        Cancellable? cancellable = null,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        return yield run<ModelsTaskPackagesResponse> (
-            "TaskPackages",
-            new Variant ("(s)", task),
-            cancellable,
-            progress
-        );
-    }
+	public async ModelsTaskPackagesResponse task_packages (
+		string task,
+		Cancellable? cancellable = null,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		return yield run<ModelsTaskPackagesResponse> (
+			"TaskPackages",
+			new Variant ("(s)", task),
+			cancellable,
+			progress
+		);
+	}
 
-    public async ModelsRepoTestTaskResponse test_task (
-        string task,
-        owned ProgressCallback? progress = null
-    ) throws GLib.Error {
-        return yield run<ModelsRepoTestTaskResponse> ("TestTask", new Variant ("(s)", task), null, progress);
-    }
+	public async ModelsRepoTestTaskResponse test_task (
+		string task,
+		owned ProgressCallback? progress = null
+	) throws GLib.Error {
+		return yield run<ModelsRepoTestTaskResponse> ("TestTask", new Variant ("(s)", task), null, progress);
+	}
 
-    public async ModelsRepoAddRemoveResponse add (string[] sources, string date) throws GLib.Error {
-        return yield request<ModelsRepoAddRemoveResponse> ("Add", new Variant ("(^ass)", sources, date));
-    }
+	public async ModelsRepoAddRemoveResponse add (string[] sources, string date) throws GLib.Error {
+		return yield request<ModelsRepoAddRemoveResponse> ("Add", new Variant ("(^ass)", sources, date));
+	}
 
-    public async ModelsRepoAddRemoveResponse remove (string[] sources, string date) throws GLib.Error {
-        return yield request<ModelsRepoAddRemoveResponse> ("Remove", new Variant ("(^ass)", sources, date));
-    }
+	public async ModelsRepoAddRemoveResponse remove (string[] sources, string date) throws GLib.Error {
+		return yield request<ModelsRepoAddRemoveResponse> ("Remove", new Variant ("(^ass)", sources, date));
+	}
 
-    public async ModelsRepoSetResponse set_branch (string branch, string date) throws GLib.Error {
-        return yield request<ModelsRepoSetResponse> ("SetBranch", new Variant ("(ss)", branch, date));
-    }
+	public async ModelsRepoSetResponse set_branch (string branch, string date) throws GLib.Error {
+		return yield request<ModelsRepoSetResponse> ("SetBranch", new Variant ("(ss)", branch, date));
+	}
 
-    public async ModelsRepoAddRemoveResponse clean () throws GLib.Error {
-        return yield request<ModelsRepoAddRemoveResponse> ("Clean", null);
-    }
+	public async ModelsRepoAddRemoveResponse clean () throws GLib.Error {
+		return yield request<ModelsRepoAddRemoveResponse> ("Clean", null);
+	}
 
-    public async ModelsRepoSimulateResponse check_add (string[] sources, string date) throws GLib.Error {
-        return yield request<ModelsRepoSimulateResponse> ("CheckAdd", new Variant ("(^ass)", sources, date));
-    }
+	public async ModelsRepoSimulateResponse check_add (string[] sources, string date) throws GLib.Error {
+		return yield request<ModelsRepoSimulateResponse> ("CheckAdd", new Variant ("(^ass)", sources, date));
+	}
 
-    public async ModelsRepoSimulateResponse check_remove (string[] sources, string date) throws GLib.Error {
-        return yield request<ModelsRepoSimulateResponse> ("CheckRemove", new Variant ("(^ass)", sources, date));
-    }
+	public async ModelsRepoSimulateResponse check_remove (string[] sources, string date) throws GLib.Error {
+		return yield request<ModelsRepoSimulateResponse> ("CheckRemove", new Variant ("(^ass)", sources, date));
+	}
 
-    public async ModelsRepoSimulateResponse check_set_branch (string branch, string date) throws GLib.Error {
-        return yield request<ModelsRepoSimulateResponse> ("CheckSetBranch", new Variant ("(ss)", branch, date));
-    }
+	public async ModelsRepoSimulateResponse check_set_branch (string branch, string date) throws GLib.Error {
+		return yield request<ModelsRepoSimulateResponse> ("CheckSetBranch", new Variant ("(ss)", branch, date));
+	}
 
-    public async ModelsRepoSimulateResponse check_clean () throws GLib.Error {
-        return yield request<ModelsRepoSimulateResponse> ("CheckClean", null);
-    }
+	public async ModelsRepoSimulateResponse check_clean () throws GLib.Error {
+		return yield request<ModelsRepoSimulateResponse> ("CheckClean", null);
+	}
 }

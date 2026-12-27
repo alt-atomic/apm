@@ -19,97 +19,97 @@
 
 public sealed class Apm.ModelsConfigModuleBranding : ModelsConfigModule {
 
-    public sealed class Metainfo : ModelsDataObject {
+	public sealed class Metainfo : ModelsDataObject {
 
-        public HashTable<string, string>? name { get; set; }
+		public HashTable<string, string>? name { get; set; }
 
-        public HashTable<string, string>? summary { get; set; }
+		public HashTable<string, string>? summary { get; set; }
 
-        public HashTable<string, string>? description { get; set; }
+		public HashTable<string, string>? description { get; set; }
 
-        public GenericArray<Variant>? variants { get; set; }
+		public GenericArray<Variant>? variants { get; set; }
 
-        public Release? latest_release { get; set; }
+		public Release? latest_release { get; set; }
 
-        public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-            if (property.name == "name" || property.name == "summary" || property.name == "description") {
-                return Deser.create_codec_for_map<string> ();
-            }
-            if (property.name == "variants") {
-                return Deser.create_codec_for_array<Variant> ();
-            }
-            return base.get_property_codec (property);
-        }
-    }
+		public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+			if (property.name == "name" || property.name == "summary" || property.name == "description") {
+				return Deser.create_codec_for_map<string> ();
+			}
+			if (property.name == "variants") {
+				return Deser.create_codec_for_array<Variant> ();
+			}
+			return base.get_property_codec (property);
+		}
+	}
 
-    public sealed class VariantCondition : ModelsDataObject {
+	public sealed class VariantCondition : ModelsDataObject {
 
-        [Description (nick = "type")]
-        public string type_ { get; set; }
+		[Description (nick = "type")]
+		public string type_ { get; set; }
 
-        public string? op { get; set; }
+		public string? op { get; set; }
 
-        public string value { get; set; }
-    }
+		public string value { get; set; }
+	}
 
-    public sealed class Variant : ModelsDataObject {
+	public sealed class Variant : ModelsDataObject {
 
-        public string image { get; set; }
+		public string image { get; set; }
 
-        public GenericArray<VariantCondition>? conditions { get; set; }
+		public GenericArray<VariantCondition>? conditions { get; set; }
 
-        public HashTable<string, string>? name { get; set; }
+		public HashTable<string, string>? name { get; set; }
 
-        public HashTable<string, string>? summary { get; set; }
+		public HashTable<string, string>? summary { get; set; }
 
-        public HashTable<string, string>? description { get; set; }
+		public HashTable<string, string>? description { get; set; }
 
-        public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-            if (property.name == "name" || property.name == "summary" || property.name == "description") {
-                return Deser.create_codec_for_map<string> ();
-            }
-            if (property.name == "conditions") {
-                return Deser.create_codec_for_array<VariantCondition> ();
-            }
-            return base.get_property_codec (property);
-        }
-    }
+		public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+			if (property.name == "name" || property.name == "summary" || property.name == "description") {
+				return Deser.create_codec_for_map<string> ();
+			}
+			if (property.name == "conditions") {
+				return Deser.create_codec_for_array<VariantCondition> ();
+			}
+			return base.get_property_codec (property);
+		}
+	}
 
-    public sealed class Release : ModelsDataObject {
+	public sealed class Release : ModelsDataObject {
 
-        public string? version { get; set; }
+		public string? version { get; set; }
 
-        public string? date { get; set; }
+		public string? date { get; set; }
 
-        public HashTable<string, string>? description { get; set; }
+		public HashTable<string, string>? description { get; set; }
 
-        public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-            if (property.name == "description") {
-                return Deser.create_codec_for_map<string> ();
-            }
-            return base.get_property_codec (property);
-        }
-    }
+		public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+			if (property.name == "description") {
+				return Deser.create_codec_for_map<string> ();
+			}
+			return base.get_property_codec (property);
+		}
+	}
 
-    public sealed class Body : ModelsDataObject {
+	public sealed class Body : ModelsDataObject {
 
-        public string name { get; set; }
+		public string name { get; set; }
 
-        public string[] subpackages { get; set; }
+		public string[] subpackages { get; set; }
 
-        public HashTable<string, string> release_overrides { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
+		public HashTable<string, string> release_overrides { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
 
-        public string build_type { get; set; }
+		public string build_type { get; set; }
 
-        public Metainfo? metainfo { get; set; }
+		public Metainfo? metainfo { get; set; }
 
-        public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-            if (property.name == "release-overrides") {
-                return Deser.create_codec_for_map<string> ();
-            }
-            return base.get_property_codec (property);
-        }
-    }
+		public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+			if (property.name == "release-overrides") {
+				return Deser.create_codec_for_map<string> ();
+			}
+			return base.get_property_codec (property);
+		}
+	}
 
-    public Body body { get; set; }
+	public Body body { get; set; }
 }

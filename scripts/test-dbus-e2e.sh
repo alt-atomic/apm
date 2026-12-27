@@ -64,8 +64,8 @@ if ! command -v podman >/dev/null 2>&1; then
     exit 1
 fi
 
-if [ "${REBUILD_IMAGE}" = "1" ] || ! podman image exists "${CONTAINER_IMAGE}"; then
-    podman build -f "${PROJECT_ROOT}/Dockerfile.test" -t "${CONTAINER_IMAGE}" "${PROJECT_ROOT}"
+if [[ "${CONTAINER_IMAGE}" == apm-test:latest || "${REBUILD_IMAGE}" == 1 ]] || ! podman image exists "${CONTAINER_IMAGE}"; then
+    podman build --layers -f "${PROJECT_ROOT}/Dockerfile.test" -t "${CONTAINER_IMAGE}" "${PROJECT_ROOT}"
 fi
 
 podman run -d \

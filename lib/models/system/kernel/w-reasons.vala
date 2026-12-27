@@ -19,7 +19,7 @@
 
 public sealed class Apm.ModelsKernelWReasonsInfo : ModelsDataObject {
 
-    public ModelsKernelInfo kernel { get; set; }
+	public ModelsKernelInfo kernel { get; set; }
 
-    public string[] reasons { get; set; }
+	public string[] reasons { get; set; }
 }

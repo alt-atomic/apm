@@ -2,6 +2,15 @@
 
 В директории tests интеграционные тесты, unit тесты лежат рядом с оригинальными файлами
 
+### Совместимость metainfo с AppStream
+
+Тесты используют установленные `appstreamcli` и libappstream через Python GI.
+В ALT для них нужны пакеты `appstream`, `libappstream-gir` и `python3-module-pygobject3-nox`.
+
+```bash
+go -C pkg/metainfo test -tags=appstreamcompat -run AppStream ./...
+```
+
 ### В контейнере
 
 ```bash

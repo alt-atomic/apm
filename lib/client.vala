@@ -25,68 +25,68 @@
  */
 public sealed class Apm.Client : Object {
 
-    public Packages packages { get; private set; }
-    public Applications applications { get; private set; }
-    public Image image { get; private set; }
-    public Kernel kernel { get; private set; }
-    public Repo repo { get; private set; }
-    public Distrobox distrobox { get; private set; }
-    public Icons icons { get; private set; }
+	public Packages packages { get; private set; }
+	public Applications applications { get; private set; }
+	public Image image { get; private set; }
+	public Kernel kernel { get; private set; }
+	public Repo repo { get; private set; }
+	public Distrobox distrobox { get; private set; }
+	public Icons icons { get; private set; }
 
-    private Client (DBusConnection connection, bool interactive) {
-        var transport = new Transport (connection, interactive);
-        packages = new Packages (transport);
-        applications = new Applications (transport);
-        image = new Image (transport);
-        kernel = new Kernel (transport);
-        repo = new Repo (transport);
-        distrobox = new Distrobox (transport);
-        icons = new Icons (transport);
-    }
+	private Client (DBusConnection connection, bool interactive) {
+		var transport = new Transport (connection, interactive);
+		packages = new Packages (transport);
+		applications = new Applications (transport);
+		image = new Image (transport);
+		kernel = new Kernel (transport);
+		repo = new Repo (transport);
+		distrobox = new Distrobox (transport);
+		icons = new Icons (transport);
+	}
 
-    public static async Client connect_bus (
-        BusType bus_type = BusType.SYSTEM,
-        bool interactive = true
-    ) throws GLib.Error {
-        var connection = yield Bus.get (bus_type);
-        return new Client (connection, interactive);
-    }
+	public static async Client connect_bus (
+		BusType bus_type = BusType.SYSTEM,
+		bool interactive = true
+	) throws GLib.Error {
+		var connection = yield Bus.get (bus_type);
+		return new Client (connection, interactive);
+	}
 
-    /**
-     * Creates a client using an existing connection without taking ownership.
-     */
-    public static async Client from_connection (DBusConnection connection, bool interactive = true) {
-        return new Client (connection, interactive);
-    }
+	/**
+	 * Creates a client using an existing connection without taking ownership.
+	 */
+	public static async Client from_connection (DBusConnection connection, bool interactive = true) {
+		return new Client (connection, interactive);
+	}
 }
 
 public abstract class Apm.Module : Object {
 
-    internal Transport transport;
-    internal string iface;
+	internal Transport transport;
+	internal string iface;
 
-    internal Module (Transport transport, string iface) {
-        this.transport = transport;
-        this.iface = iface;
-    }
+	internal Module (Transport transport, string iface) {
+		this.transport = transport;
+		this.iface = iface;
+	}
 
-    internal async T request<T> (string method, Variant? args) throws GLib.Error {
-        var json = yield transport.request (iface, method, args);
-        return (T) yield Codec.decode<T> (json);
-    }
+	internal async T request<T> (string method, Variant? args) throws GLib.Error {
+		var json = yield transport.request (iface, method, args);
+		return (T) yield Codec.decode<T> (json);
+	}
 
-    internal async GenericArray<T> request_array<T> (string method, Variant? args) throws GLib.Error {
-        var json = yield transport.request (iface, method, args);
-        return yield Codec.decode_array<T> (json);
-    }
+	internal async GenericArray<T> request_array<T> (string method, Variant? args) throws GLib.Error {
+		var json = yield transport.request (iface, method, args);
+		return yield Codec.decode_array<T> (json);
+	}
 
-    internal async T run<T> (
-        string method,
-        Variant? args,
-        Cancellable? cancellable,
-        ProgressCallback? progress
-    ) throws GLib.Error {
-        var json = yield transport.run (iface, method, args, cancellable, progress);
-        return (T) yield Codec.decode<T> (json);
-    }
+	internal async T run<T> (
+		string method,
+		Variant? args,
+		Cancellable? cancellable,
+		ProgressCallback? progress
+	) throws GLib.Error {
+		var json = yield transport.run (iface, method, args, cancellable, progress);
+		return (T) yield Codec.decode<T> (json);
+	}
 }

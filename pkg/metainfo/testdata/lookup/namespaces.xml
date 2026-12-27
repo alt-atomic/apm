@@ -1,0 +1,14 @@
+<components xmlns="https://specifications.freedesktop.org/metainfo/1.0"
+            xmlns:v="urn:extra" xmlns:q="urn:q" xml:lang="ru" xml:space="preserve">
+  <v:component type="operating-system">
+    <id>org.example.OS</id>
+  </v:component>
+  <component type="operating-system">
+    <v:id>org.example.Decoy</v:id>
+    <id>org.example.OS</id>
+    <extra v:attr="q:val">
+      <v:custom>значение</v:custom>
+      <!-- Test -->
+    </extra>
+  </component>
+</components>

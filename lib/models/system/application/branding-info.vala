@@ -19,11 +19,11 @@
 
 public sealed class Apm.ModelsApplicationBrandingInfo : ModelsDataObject {
 
-    [Description (nick = "type")]
-    public string type_ { get; set; }
+	[Description (nick = "type")]
+	public string type_ { get; set; }
 
-    [Description (nick = "scheme_preference")]
-    public string scheme_preference { get; set; }
+	[Description (nick = "scheme_preference")]
+	public string scheme_preference { get; set; }
 
-    public string value { get; set; }
+	public string value { get; set; }
 }

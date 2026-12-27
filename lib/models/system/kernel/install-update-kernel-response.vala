@@ -19,9 +19,9 @@
 
 public sealed class Apm.ModelsInstallUpdateKernelResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    public ModelsKernelWithModulesInfo kernel { get; set; }
+	public ModelsKernelWithModulesInfo kernel { get; set; }
 
-    public ModelsKernelUpgradePreview preview { get; set; }
+	public ModelsKernelUpgradePreview preview { get; set; }
 }

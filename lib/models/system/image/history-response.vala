@@ -19,9 +19,9 @@
 
 public sealed class Apm.ModelsImageHistoryRecord : ModelsDataObject {
 
-    public string date { get; set; }
+	public string date { get; set; }
 
-    public string image { get; set; }
+	public string image { get; set; }
 
-    public ModelsConfig config { get; set; }
+	public ModelsConfig config { get; set; }
 }

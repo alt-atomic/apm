@@ -1,0 +1,6 @@
+<component type="desktop">
+	<id>7colors.desktop</id>
+	<pkgname>7colors</pkgname>
+	<icon type="cached" width="64" height="64">7colors.png</icon>
+	<icon type="cached" width="128" height="128">7colors.png</icon>
+</component>

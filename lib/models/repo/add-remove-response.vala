@@ -19,19 +19,19 @@
 
 public sealed class Apm.ModelsRepoAddRemoveResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    public GenericArray<ModelsRepoInfo> added { get; set; default = new GenericArray<ModelsRepoInfo> (); }
+	public GenericArray<ModelsRepoInfo> added { get; set; default = new GenericArray<ModelsRepoInfo> (); }
 
-    public GenericArray<ModelsRepoInfo> removed { get; set; default = new GenericArray<ModelsRepoInfo> (); }
+	public GenericArray<ModelsRepoInfo> removed { get; set; default = new GenericArray<ModelsRepoInfo> (); }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "added") {
-            return Deser.create_codec_for_array<ModelsRepoInfo> ();
-        }
-        if (property.name == "removed") {
-            return Deser.create_codec_for_array<ModelsRepoInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "added") {
+			return Deser.create_codec_for_array<ModelsRepoInfo> ();
+		}
+		if (property.name == "removed") {
+			return Deser.create_codec_for_array<ModelsRepoInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

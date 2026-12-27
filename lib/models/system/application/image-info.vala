@@ -19,12 +19,12 @@
 
 public sealed class Apm.ModelsApplicationImageInfo : ModelsDataObject {
 
-    [Description (nick = "type")]
-    public string type_ { get; set; }
+	[Description (nick = "type")]
+	public string type_ { get; set; }
 
-    public int width { get; set; }
+	public int width { get; set; }
 
-    public int height { get; set; }
+	public int height { get; set; }
 
-    public string url { get; set; }
+	public string url { get; set; }
 }

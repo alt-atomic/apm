@@ -19,56 +19,56 @@
 
 public sealed class Apm.ModelsPackageInfo : ModelsDataObject {
 
-    public string name { get; set; }
+	public string name { get; set; }
 
-    public string architecture { get; set; }
+	public string architecture { get; set; }
 
-    public string section { get; set; }
+	public string section { get; set; }
 
-    [Description (nick = "installedSize")]
-    public int64 installed_size { get; set; }
+	[Description (nick = "installedSize")]
+	public int64 installed_size { get; set; }
 
-    public string maintainer { get; set; }
+	public string maintainer { get; set; }
 
-    public string version { get; set; }
+	public string version { get; set; }
 
-    [Description (nick = "versionRaw")]
-    public string version_raw { get; set; }
+	[Description (nick = "versionRaw")]
+	public string version_raw { get; set; }
 
-    [Description (nick = "versionInstalled")]
-    public string version_installed { get; set; }
+	[Description (nick = "versionInstalled")]
+	public string version_installed { get; set; }
 
-    public string[] depends { get; set; }
+	public string[] depends { get; set; }
 
-    public string[] aliases { get; set; }
+	public string[] aliases { get; set; }
 
-    public string[] provides { get; set; }
+	public string[] provides { get; set; }
 
-    public int64 size { get; set; }
+	public int64 size { get; set; }
 
-    public string filename { get; set; }
+	public string filename { get; set; }
 
-    public string summary { get; set; }
+	public string summary { get; set; }
 
-    public string description { get; set; }
+	public string description { get; set; }
 
-    [Description (nick = "appStream")]
-    public GenericArray<ModelsApplicationInfo> app_stream { get; set; default = new GenericArray<ModelsApplicationInfo> (); }
+	[Description (nick = "appStream")]
+	public GenericArray<ModelsApplicationInfo> app_stream { get; set; default = new GenericArray<ModelsApplicationInfo> (); }
 
-    [Description (nick = "lastChangelog")]
-    public string last_changelog { get; set; }
+	[Description (nick = "lastChangelog")]
+	public string last_changelog { get; set; }
 
-    public bool installed { get; set; }
+	public bool installed { get; set; }
 
-    [Description (nick = "typePackage")]
-    public int type_package { get; set; }
+	[Description (nick = "typePackage")]
+	public int type_package { get; set; }
 
-    public string[] files { get; set; }
+	public string[] files { get; set; }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "app-stream") {
-            return Deser.create_codec_for_array<ModelsApplicationInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "app-stream") {
+			return Deser.create_codec_for_array<ModelsApplicationInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

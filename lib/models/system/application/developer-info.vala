@@ -19,16 +19,16 @@
 
 public sealed class Apm.ModelsApplicationDeveloperInfo : ModelsDataObject {
 
-    public string id { get; set; }
+	public string id { get; set; }
 
-    public HashTable<string, string> name { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
+	public HashTable<string, string> name { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
 
-    public string url { get; set; }
+	public string url { get; set; }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "name") {
-            return Deser.create_codec_for_map<string> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "name") {
+			return Deser.create_codec_for_map<string> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

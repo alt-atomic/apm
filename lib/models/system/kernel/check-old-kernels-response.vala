@@ -19,27 +19,27 @@
 
 public sealed class Apm.ModelsCleanOldKernelsResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    [Description (nick = "removeKernels")]
-    public GenericArray<ModelsKernelInfo> remove_kernels {
-        get; set; default = new GenericArray<ModelsKernelInfo> ();
-    }
+	[Description (nick = "removeKernels")]
+	public GenericArray<ModelsKernelInfo> remove_kernels {
+		get; set; default = new GenericArray<ModelsKernelInfo> ();
+	}
 
-    [Description (nick = "keptKernels")]
-    public GenericArray<ModelsKernelWReasonsInfo> kept_kernels {
-        get; set; default = new GenericArray<ModelsKernelWReasonsInfo> ();
-    }
+	[Description (nick = "keptKernels")]
+	public GenericArray<ModelsKernelWReasonsInfo> kept_kernels {
+		get; set; default = new GenericArray<ModelsKernelWReasonsInfo> ();
+	}
 
-    public ModelsOperationInfo preview { get; set; }
+	public ModelsOperationInfo preview { get; set; }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "remove-kernels") {
-            return Deser.create_codec_for_array<ModelsKernelInfo> ();
-        }
-        if (property.name == "kept-kernels") {
-            return Deser.create_codec_for_array<ModelsKernelWReasonsInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "remove-kernels") {
+			return Deser.create_codec_for_array<ModelsKernelInfo> ();
+		}
+		if (property.name == "kept-kernels") {
+			return Deser.create_codec_for_array<ModelsKernelWReasonsInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

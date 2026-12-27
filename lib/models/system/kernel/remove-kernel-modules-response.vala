@@ -19,9 +19,9 @@
 
 public sealed class Apm.ModelsRemoveKernelModulesResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    public ModelsKernelWithModulesInfo kernel { get; set; }
+	public ModelsKernelWithModulesInfo kernel { get; set; }
 
-    public ModelsOperationInfo preview { get; set; }
+	public ModelsOperationInfo preview { get; set; }
 }

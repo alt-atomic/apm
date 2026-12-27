@@ -19,7 +19,7 @@
 
 public sealed class Apm.ModelsUpgradeResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    public string result { get; set; }
+	public string result { get; set; }
 }

@@ -1,0 +1,20 @@
+<components priority="-1">
+  <component type="operating-system" priority="3">
+    <id>org.example.OS</id>
+    <name>Selected source</name>
+    <x-variants>
+      <variant>
+        <image>os:stable</image>
+      </variant>
+    </x-variants>
+  </component>
+  <component type="operating-system">
+    <id>org.example.Other</id>
+    <name>Example</name>
+    <x-variants>
+      <variant>
+        <image>os:stable</image>
+      </variant>
+    </x-variants>
+  </component>
+</components>

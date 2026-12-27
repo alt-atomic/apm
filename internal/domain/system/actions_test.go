@@ -11,11 +11,12 @@ import (
 	_package "altlinux.space/alt-atomic/apm/internal/common/apt/package"
 	"altlinux.space/alt-atomic/apm/internal/common/filter"
 	"altlinux.space/alt-atomic/apm/internal/common/imagesvc"
-	"altlinux.space/alt-atomic/apm/internal/common/swcat"
 	"altlinux.space/alt-atomic/apm/internal/common/testutil"
 	"altlinux.space/alt-atomic/apm/internal/domain/system/temporary"
 	aptBinding "altlinux.space/alt-atomic/apm/pkg/apt"
 	aptLib "altlinux.space/alt-atomic/apm/pkg/apt/lib"
+
+	"go.alt-gnome.ru/x/appstream"
 )
 
 type mockAptActions struct {
@@ -185,11 +186,11 @@ func (m *mockTempConfig) DeleteFile() error                { return nil }
 func (m *mockTempConfig) GetConfig() *temporary.Config     { return m.config }
 
 type mockAppStream struct {
-	result map[string][]swcat.Component
+	result map[string][]appstream.CatalogComponent
 	err    error
 }
 
-func (m *mockAppStream) GetByPkgNames(_ context.Context, _ []string) (map[string][]swcat.Component, error) {
+func (m *mockAppStream) GetByPkgNames(_ context.Context, _ []string) (map[string][]appstream.CatalogComponent, error) {
 	return m.result, m.err
 }
 

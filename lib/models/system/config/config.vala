@@ -19,21 +19,21 @@
 
 public sealed class Apm.ModelsConfig : ModelsDataObject {
 
-    public HashTable<string, string> env { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
+	public HashTable<string, string> env { get; set; default = new HashTable<string, string> (str_hash, str_equal); }
 
-    public string image { get; set; }
+	public string image { get; set; }
 
-    public GenericArray<ModelsConfigModule> modules {
-        get; set; default = new GenericArray<ModelsConfigModule> ();
-    }
+	public GenericArray<ModelsConfigModule> modules {
+		get; set; default = new GenericArray<ModelsConfigModule> ();
+	}
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "env") {
-            return Deser.create_codec_for_map<string> ();
-        }
-        if (property.name == "modules") {
-            return new Deser.GenericArrayCodec<ModelsConfigModule> (ModelsConfigModule.create_codec ());
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "env") {
+			return Deser.create_codec_for_map<string> ();
+		}
+		if (property.name == "modules") {
+			return new Deser.GenericArrayCodec<ModelsConfigModule> (ModelsConfigModule.create_codec ());
+		}
+		return base.get_property_codec (property);
+	}
 }

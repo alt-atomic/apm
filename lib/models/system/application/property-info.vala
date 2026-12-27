@@ -19,19 +19,19 @@
 
 public sealed class Apm.ModelsApplicationPropertyInfo : ModelsDataObject {
 
-    public string[] controls { get; set; }
+	public string[] controls { get; set; }
 
-    [Description (nick = "display_length")]
-    public GenericArray<ModelsApplicationDisplayLengthInfo> display_length {
-        get; set; default = new GenericArray<ModelsApplicationDisplayLengthInfo> ();
-    }
+	[Description (nick = "display_length")]
+	public GenericArray<ModelsApplicationDisplayLengthInfo> display_length {
+		get; set; default = new GenericArray<ModelsApplicationDisplayLengthInfo> ();
+	}
 
-    public string internet { get; set; }
+	public string internet { get; set; }
 
-    public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
-        if (property.name == "display-length") {
-            return Deser.create_codec_for_array<ModelsApplicationDisplayLengthInfo> ();
-        }
-        return base.get_property_codec (property);
-    }
+	public override Deser.ValueCodec get_property_codec (ParamSpec property) throws Deser.Error {
+		if (property.name == "display-length") {
+			return Deser.create_codec_for_array<ModelsApplicationDisplayLengthInfo> ();
+		}
+		return base.get_property_codec (property);
+	}
 }

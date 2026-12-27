@@ -19,6 +19,8 @@ package appstream
 import (
 	"altlinux.space/alt-atomic/apm/internal/common/filter"
 	"altlinux.space/alt-atomic/apm/internal/common/swcat"
+
+	"go.alt-gnome.ru/x/appstream"
 )
 
 // UpdateResponse структура ответа для метода Update.
@@ -45,9 +47,9 @@ type ListParams struct {
 
 // InfoResponse структура ответа для метода Info.
 type InfoResponse struct {
-	Message    string            `json:"message"`
-	PkgName    string            `json:"pkgname"`
-	Components []swcat.Component `json:"components"`
+	Message    string                       `json:"message"`
+	PkgName    string                       `json:"pkgname"`
+	Components []appstream.CatalogComponent `json:"components"`
 }
 
 // ListFiltersBody тело запроса для List: filters — AND-условия, orFilters — одна OR-скобка.

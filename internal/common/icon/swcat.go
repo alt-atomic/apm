@@ -30,6 +30,8 @@ import (
 
 	"altlinux.space/alt-atomic/apm/internal/common/app"
 	"altlinux.space/alt-atomic/apm/pkg/command"
+
+	"go.alt-gnome.ru/x/appstream"
 )
 
 // SwCatIconService предоставляет сервис для работы с XML-файлами SWCatalog.
@@ -48,31 +50,10 @@ func NewSwCatIconService(path string, containerName string, runner command.Runne
 	}
 }
 
-// Component описывает исходную структуру компонента из XML.
-type Component struct {
-	XMLName xml.Name `xml:"component"`
-	PkgName string   `xml:"pkgname"`
-	Icons   []Icon   `xml:"icon"`
-}
-
-// Icon описывает структуру иконки.
-type Icon struct {
-	Type   string `xml:"type,attr" json:"type"`
-	Width  int    `xml:"width,attr" json:"width"`
-	Height int    `xml:"height,attr" json:"height"`
-	Value  string `xml:",chardata" json:"value"`
-}
-
-// SWCatalog описывает структуру корневого элемента XML каталога программного обеспечения.
-type SWCatalog struct {
-	XMLName    xml.Name    `xml:"components"`
-	Components []Component `xml:"component"`
-}
-
 // PackageIconsSwCat описывает итоговую структуру иконок пакета.
 type PackageIconsSwCat struct {
-	PkgName string `json:"pkgName"`
-	Icons   []Icon `json:"icons"`
+	PkgName string           `json:"pkgName"`
+	Icons   []appstream.Icon `json:"icons"`
 }
 
 // copyDirFromContainer копирует каталог src из контейнера в dst на хосте.
@@ -254,7 +235,6 @@ func (s *SwCatIconService) getIconFromPackage(pkg PackageIconsSwCat, cachedIcons
 // LoadSWCatalogs загружает все XML-файлы из директории, объединяет данные по пакетам (без дублей),
 // распаковывает файлы с расширением .gz, выводит результат в консоль и возвращает срез PackageIconsSwCat.
 func (s *SwCatIconService) LoadSWCatalogs(ctx context.Context) ([]PackageIconsSwCat, error) {
-	var allComponents []Component
 	var fileNames []string
 
 	// Получаем список имен файлов из s.path.
@@ -282,8 +262,9 @@ func (s *SwCatIconService) LoadSWCatalogs(ctx context.Context) ([]PackageIconsSw
 	}
 
 	// Обрабатываем каждый XML-файл.
+	pkgMap := make(map[string][]appstream.Icon)
 	for _, fileName := range fileNames {
-		if !(strings.HasSuffix(fileName, ".xml") || strings.HasSuffix(fileName, ".xml.gz")) {
+		if !strings.HasSuffix(fileName, ".xml") && !strings.HasSuffix(fileName, ".xml.gz") {
 			continue
 		}
 		fullPath := filepath.Join(s.path, fileName)
@@ -307,26 +288,29 @@ func (s *SwCatIconService) LoadSWCatalogs(ctx context.Context) ([]PackageIconsSw
 				return nil, fmt.Errorf(app.T_("Failed to unpack file %s: %w"), fullPath, err)
 			}
 		}
-		var catalog SWCatalog
+		// Для кеша иконок читаем только имена пакетов и иконки.
+		var catalog struct {
+			XMLName    xml.Name `xml:"components"`
+			Components []struct {
+				PkgName string           `xml:"pkgname"`
+				Icons   []appstream.Icon `xml:"icon"`
+			} `xml:"component"`
+		}
 		err = xml.Unmarshal(data, &catalog)
 		if err != nil {
 			return nil, fmt.Errorf(app.T_("Error parsing XML file %s: %w"), fullPath, err)
 		}
-		allComponents = append(allComponents, catalog.Components...)
-	}
-
-	// Объединяем компоненты по PkgName.
-	pkgMap := make(map[string][]Icon)
-	for _, comp := range allComponents {
-		if len(comp.Icons) > 0 {
-			pkgMap[comp.PkgName] = append(pkgMap[comp.PkgName], comp.Icons...)
+		for _, comp := range catalog.Components {
+			if len(comp.Icons) > 0 {
+				pkgMap[comp.PkgName] = append(pkgMap[comp.PkgName], comp.Icons...)
+			}
 		}
 	}
 
 	var packages []PackageIconsSwCat
 	for pkgName, icons := range pkgMap {
 		uniqueIcons := s.removeDuplicateIcons(icons)
-		var filteredIcons []Icon
+		var filteredIcons []appstream.Icon
 		var hasCached bool
 		for _, icon := range uniqueIcons {
 			if strings.ToLower(icon.Type) == "cached" {
@@ -365,13 +349,12 @@ func (s *SwCatIconService) decompressGzip(data []byte) ([]byte, error) {
 }
 
 // removeDuplicateIcons удаляет дубликаты иконок внутри одного пакета.
-func (s *SwCatIconService) removeDuplicateIcons(icons []Icon) []Icon {
-	seen := make(map[string]bool)
-	var result []Icon
+func (s *SwCatIconService) removeDuplicateIcons(icons []appstream.Icon) []appstream.Icon {
+	seen := make(map[appstream.Icon]bool)
+	var result []appstream.Icon
 	for _, icon := range icons {
-		key := fmt.Sprintf("%s-%d-%d-%s", icon.Type, icon.Width, icon.Height, icon.Value)
-		if !seen[key] {
-			seen[key] = true
+		if !seen[icon] {
+			seen[icon] = true
 			result = append(result, icon)
 		}
 	}

@@ -19,20 +19,20 @@
 
 public sealed class Apm.ModelsConfigModuleGit : ModelsConfigModule {
 
-    public sealed class Body : ModelsDataObject {
+	public sealed class Body : ModelsDataObject {
 
-        public string url { get; set; }
+		public string url { get; set; }
 
-        public string command { get; set; }
+		public string command { get; set; }
 
-        public string[] build_deps { get; set; }
+		public string[] build_deps { get; set; }
 
-        public string[] deps { get; set; }
+		public string[] deps { get; set; }
 
-        public string rev { get; set; }
+		public string rev { get; set; }
 
-        public bool quiet { get; set; }
-    }
+		public bool quiet { get; set; }
+	}
 
-    public Body body { get; set; }
+	public Body body { get; set; }
 }

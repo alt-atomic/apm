@@ -19,8 +19,8 @@
 
 public sealed class Apm.ModelsApplicationTranslationInfo : ModelsDataObject {
 
-    [Description (nick = "type")]
-    public string type_ { get; set; }
+	[Description (nick = "type")]
+	public string type_ { get; set; }
 
-    public string value { get; set; }
+	public string value { get; set; }
 }

@@ -7,7 +7,7 @@
 %define gir_name Apm
 %define service_id org.altlinux.APM
 
-%define sover 0.9
+%define sover @SOVERSION@
 
 Name: apm
 Version: @VERSION@
@@ -34,7 +34,6 @@ BuildRequires: rpm-build-vala
 BuildRequires: meson
 BuildRequires: gcc-c++
 BuildRequires: libapt-devel
-BuildRequires: pkgconfig(appstream)
 BuildRequires: vala
 BuildRequires: pkgconfig(libdeser-0.2)
 BuildRequires: gobject-introspection-devel

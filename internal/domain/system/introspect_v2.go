@@ -138,6 +138,14 @@ var imageIntrospectionV2 = introspect.Interface{
 var applicationsIntrospectionV2 = introspect.Interface{
 	Name: protocol.ApplicationsIface,
 	Methods: []introspect.Method{
+		{Name: "GetOSMetainfo", Args: []introspect.Arg{
+			protocol.In("id", "s"),
+			protocol.Out("xml", "s"),
+		}},
+		{Name: "ParseOSVariants", Args: []introspect.Arg{
+			protocol.In("xml", "s"),
+			protocol.Out("json", "s"),
+		}},
 		{Name: "Update", Args: []introspect.Arg{
 			protocol.Out("job", "s"),
 		}},

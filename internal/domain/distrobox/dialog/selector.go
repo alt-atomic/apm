@@ -25,8 +25,8 @@ import (
 	"altlinux.space/alt-atomic/apm/internal/common/app"
 	"altlinux.space/alt-atomic/apm/internal/common/sandbox"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 type selectorModel struct {
@@ -51,13 +51,13 @@ func (m selectorModel) Init() tea.Cmd {
 
 func (m selectorModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
-	case tea.KeyMsg:
-		switch msg.Type {
-		case tea.KeyCtrlC, tea.KeyEsc:
+	case tea.KeyPressMsg:
+		switch msg.String() {
+		case "esc", "q", "ctrl+c":
 			m.canceled = true
 			m.quitting = true
 			return m, tea.Quit
-		case tea.KeyEnter:
+		case "enter":
 			if m.cursor == len(m.containers) {
 				m.canceled = true
 			} else {
@@ -65,42 +65,24 @@ func (m selectorModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.quitting = true
 			return m, tea.Quit
-		case tea.KeyUp:
+		case "up", "k":
 			m.cursor--
 			if m.cursor < 0 {
 				m.cursor = len(m.containers)
 			}
-		case tea.KeyDown:
+		case "down", "j":
 			m.cursor++
 			if m.cursor > len(m.containers) {
 				m.cursor = 0
 			}
-		case tea.KeyRunes:
-			switch msg.String() {
-			case "j":
-				m.cursor++
-				if m.cursor > len(m.containers) {
-					m.cursor = 0
-				}
-			case "k":
-				m.cursor--
-				if m.cursor < 0 {
-					m.cursor = len(m.containers)
-				}
-			case "q":
-				m.canceled = true
-				m.quitting = true
-				return m, tea.Quit
-			}
-		default:
 		}
 	}
 	return m, nil
 }
 
-func (m selectorModel) View() string {
+func (m selectorModel) View() tea.View {
 	if m.quitting {
-		return ""
+		return tea.NewView("")
 	}
 
 	titleStyle := lipgloss.NewStyle().Bold(true).
@@ -139,7 +121,7 @@ func (m selectorModel) View() string {
 
 	sb.WriteString(hintStyle.Render(app.T_("Navigation: ↑/↓ or j/k - select, Enter - confirm, Esc/q - cancel")))
 
-	return sb.String()
+	return tea.NewView(sb.String())
 }
 
 // SelectContainer показывает компактный inline-селектор контейнера

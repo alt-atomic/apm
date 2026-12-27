@@ -19,7 +19,7 @@
 
 public sealed class Apm.ModelsCheckResponse : ModelsDataObject {
 
-    public string message { get; set; }
+	public string message { get; set; }
 
-    public ModelsOperationInfo info { get; set; }
+	public ModelsOperationInfo info { get; set; }
 }

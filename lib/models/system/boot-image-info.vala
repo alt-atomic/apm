@@ -19,9 +19,9 @@
 
 public sealed class Apm.ModelsBootImageInfo : ModelsDataObject {
 
-    public ModelsImageInfo image { get; set; }
+	public ModelsImageInfo image { get; set; }
 
-    public string status { get; set; }
+	public string status { get; set; }
 
-    public ModelsConfig config { get; set; }
+	public ModelsConfig config { get; set; }
 }

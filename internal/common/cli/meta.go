@@ -23,7 +23,7 @@ import (
 
 	"altlinux.space/alt-atomic/apm/internal/common/app"
 
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/lipgloss/v2"
 
 	"github.com/urfave/cli/v3"
 )
@@ -79,7 +79,7 @@ func SetupHelpTemplates() {
 
 	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#a2734c"))
 
-	cli.RootCommandHelpTemplate = fmt.Sprintf(`%s
+	cli.RootCommandHelpTemplate = lipgloss.Sprintf(`%s
    {{template "helpNameTemplate" .}} {{if .Version}}{{if not .HideVersion}}{{.Version}}{{end}}{{end}}{{if .Description}}
 
 %s
@@ -102,7 +102,7 @@ func SetupHelpTemplates() {
 		titleStyle.Render(app.T_("Options:")),
 	)
 
-	cli.CommandHelpTemplate = fmt.Sprintf(`%s
+	cli.CommandHelpTemplate = lipgloss.Sprintf(`%s
    {{template "helpNameTemplate" .}}
 
 %s
@@ -129,7 +129,7 @@ func SetupHelpTemplates() {
 		titleStyle.Render(app.T_("Global options:")),
 	)
 
-	cli.SubcommandHelpTemplate = fmt.Sprintf(`%s
+	cli.SubcommandHelpTemplate = lipgloss.Sprintf(`%s
    {{template "helpNameTemplate" .}}
 
 %s

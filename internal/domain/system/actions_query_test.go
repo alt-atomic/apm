@@ -7,8 +7,9 @@ import (
 
 	"altlinux.space/alt-atomic/apm/internal/common/apmerr"
 	_package "altlinux.space/alt-atomic/apm/internal/common/apt/package"
-	"altlinux.space/alt-atomic/apm/internal/common/swcat"
 	"altlinux.space/alt-atomic/apm/internal/common/testutil"
+
+	"go.alt-gnome.ru/x/appstream"
 )
 
 func TestInfo(t *testing.T) {
@@ -372,7 +373,7 @@ func TestFormatPackageOutput(t *testing.T) {
 }
 
 func TestEnrichWithAppStream(t *testing.T) {
-	comp := swcat.Component{
+	comp := appstream.CatalogComponent{
 		Type:    "desktop-application",
 		ID:      "org.vim.Vim",
 		PkgName: "vim",
@@ -380,7 +381,7 @@ func TestEnrichWithAppStream(t *testing.T) {
 
 	t.Run("enriches packages when format is json and HasAppStream is true", func(t *testing.T) {
 		appStream := &mockAppStream{
-			result: map[string][]swcat.Component{"vim": {comp}},
+			result: map[string][]appstream.CatalogComponent{"vim": {comp}},
 		}
 		actions := newTestActions(nil, &mockAptDB{
 			getByNameResult: _package.Package{Name: "vim", HasAppStream: true},
@@ -402,7 +403,7 @@ func TestEnrichWithAppStream(t *testing.T) {
 
 	t.Run("skips enrichment when format is text", func(t *testing.T) {
 		appStream := &mockAppStream{
-			result: map[string][]swcat.Component{"vim": {comp}},
+			result: map[string][]appstream.CatalogComponent{"vim": {comp}},
 		}
 		actions := newTestActions(nil, &mockAptDB{
 			getByNameResult: _package.Package{Name: "vim", HasAppStream: true},
@@ -420,7 +421,7 @@ func TestEnrichWithAppStream(t *testing.T) {
 
 	t.Run("skips packages without HasAppStream flag", func(t *testing.T) {
 		appStream := &mockAppStream{
-			result: map[string][]swcat.Component{"vim": {comp}},
+			result: map[string][]appstream.CatalogComponent{"vim": {comp}},
 		}
 		actions := newTestActions(nil, &mockAptDB{
 			getByNameResult: _package.Package{Name: "vim", HasAppStream: false},
