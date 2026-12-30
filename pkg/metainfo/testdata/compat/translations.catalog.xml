@@ -1,10 +1,12 @@
 <components origin="compat">
   <component type="operating-system">
     <id>org.example.OS</id>
-    <name>Example</name>
+    <name>  Example  </name>
     <name xml:lang="ru">Пример</name>
-    <summary>Example &amp; co</summary>
-    <summary xml:lang="ru">Пример ОС</summary>
+    <summary>
+      Example &amp; co
+    </summary>
+    <summary xml:lang="ru">&#10;  Пример  ОС&#160; &#10;</summary>
     <description>
       <p>A &amp; B</p>
       <ul>
@@ -20,10 +22,12 @@
     <x-variants>
       <variant>
         <image>example:latest</image>
-        <name>Example</name>
+        <name>  Example  </name>
         <name xml:lang="ru">Пример</name>
-        <summary>Example &amp; co</summary>
-        <summary xml:lang="ru">Пример ОС</summary>
+        <summary>
+          Example &amp; co
+        </summary>
+        <summary xml:lang="ru">&#10;  Пример  ОС&#160; &#10;</summary>
         <description>
           <p>A &amp; B</p>
           <ul>

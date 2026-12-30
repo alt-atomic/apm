@@ -9,6 +9,16 @@ import (
 	"strings"
 )
 
+func (t *xmlText) UnmarshalXML(dec *xml.Decoder, start xml.StartElement) error {
+	type rawText xmlText
+	if err := dec.DecodeElement((*rawText)(t), &start); err != nil {
+		return err
+	}
+	// Match libappstream's as_strstripnl, preserving non-breaking spaces.
+	t.Text = strings.Trim(t.Text, " \t\r\n")
+	return nil
+}
+
 func translations(values []xmlText) map[string]string {
 	if len(values) == 0 {
 		return nil

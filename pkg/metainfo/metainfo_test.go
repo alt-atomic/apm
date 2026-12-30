@@ -70,3 +70,17 @@ func TestOperatingSystemRoundTrip(t *testing.T) {
 		t.Fatalf("roundtrip variants: %+v, err=%v", variants, err)
 	}
 }
+
+func TestVariantTextWhitespace(t *testing.T) {
+	variants, err := ParseVariants([]byte(readFixture(t, "compat/translations.metainfo.xml")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(variants) != 1 {
+		t.Fatalf("got %d variants, want 1", len(variants))
+	}
+	v := variants[0]
+	if v.Name["C"] != "Example" || v.Summary["C"] != "Example & co" || v.Summary["ru"] != "Пример  ОС\u00a0" {
+		t.Fatalf("unexpected variant translations: %+v", v)
+	}
+}
