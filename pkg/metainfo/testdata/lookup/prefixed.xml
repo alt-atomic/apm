@@ -1,7 +1,0 @@
-<a:components xmlns:a="https://specifications.freedesktop.org/metainfo/1.0"
-              xml:base="https://example.org/os/" xml:lang="ru">
-  <a:component type="operating-system" xml:base="images/" xml:lang="en">
-    <a:id>example.OS</a:id>
-    <a:name>OS</a:name>
-  </a:component>
-</a:components>
