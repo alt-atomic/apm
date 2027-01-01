@@ -63,6 +63,28 @@ func TestParseVersion_WithVAndCommits(t *testing.T) {
 	}
 }
 
+func TestParseVersion_ReleaseCandidate(t *testing.T) {
+	cases := []struct {
+		input string
+		want  Version
+	}{
+		{"v0.11.0.rc", Version{Minor: 11, Value: "0.11.0.rc"}},
+		{"1.2.3.rc+7", Version{Major: 1, Minor: 2, Patch: 3, Commits: 7, Value: "1.2.3.rc+7"}},
+	}
+
+	for _, c := range cases {
+		t.Run(c.input, func(t *testing.T) {
+			v, err := ParseVersion(c.input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if *v != c.want {
+				t.Errorf("got %+v, want %+v", *v, c.want)
+			}
+		})
+	}
+}
+
 func TestParseVersion_InvalidFormat(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -74,6 +96,8 @@ func TestParseVersion_InvalidFormat(t *testing.T) {
 		{"non-numeric minor", "1.b.3"},
 		{"non-numeric patch", "1.2.c"},
 		{"non-numeric commits", "1.2.3+abc"},
+		{"unknown suffix", "1.2.3.beta"},
+		{"repeated rc", "1.2.3.rc.rc"},
 		{"empty string", ""},
 	}
 

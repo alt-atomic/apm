@@ -57,7 +57,7 @@ func ParseVersion(version string) (*Version, error) {
 			return nil, fmt.Errorf("wrong version format: invalid commits %q", parts[1])
 		}
 	}
-	version = strings.TrimPrefix(parts[0], "v")
+	version, rc := strings.CutSuffix(strings.TrimPrefix(parts[0], "v"), ".rc")
 
 	parts = strings.Split(version, ".")
 	if len(parts) != 3 {
@@ -79,11 +79,13 @@ func ParseVersion(version string) (*Version, error) {
 		return nil, fmt.Errorf("wrong version format: invalid patch %q", parts[2])
 	}
 
-	postfix := ""
-	if ver.Commits != 0 {
-		postfix = fmt.Sprintf("+%d", ver.Commits)
+	ver.Value = fmt.Sprintf("%d.%d.%d", ver.Major, ver.Minor, ver.Patch)
+	if rc {
+		ver.Value += ".rc"
 	}
-	ver.Value = fmt.Sprintf("%d.%d.%d%s", ver.Major, ver.Minor, ver.Patch, postfix)
+	if ver.Commits != 0 {
+		ver.Value += fmt.Sprintf("+%d", ver.Commits)
+	}
 
 	return &ver, nil
 }
